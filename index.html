@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Graphverse</title>
+<meta name="description" content="Graphverse connects your databases, applications, APIs and files so people and AI agents can query them together. AI drafts the mappings and checks; your team approves them.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
+<style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}</style>
+<style>
+/* Layout: a working map of the company. Wide content column, a narrow mono label rail on the left for section names,
+   illustrations drawn as the product's own screens. One accent (the hub blue); green and amber only as product states. */
+:root {
+  --paper: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --ink: #0f141e;
+  --ink-2: #485164;
+  --ink-3: #737c8e;
+  --rule: #dbe0e8;
+  --rule-2: #e7ebf1;
+  --hub: #1d56d4;
+  --hub-ink: #ffffff;
+  --hub-soft: #e6edfc;
+  --line: #8bb7fb;
+  --line-pale: #c7dafc;
+  --pending: #c4cbd8;
+  --check: #12805a;
+  --check-soft: #e3f4eb;
+  --wait: #a56200;
+  --wait-soft: #fcf1dc;
+  --fail: #c63434;
+  --tile-api: #e3f1ff; --tile-api-ink: #086ad6;
+  --tile-db: #efeaff;  --tile-db-ink: #7a3c9c;
+  --tile-file: #fbf3e2; --tile-file-ink: #7a5b0c;
+  --tile-hub: #e4f5ec; --tile-hub-ink: #11935f;
+  --shadow: 0 1px 2px rgba(15,20,30,.05), 0 8px 28px -12px rgba(15,20,30,.18);
+
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --measure: 64ch;
+  --wrap: 1180px;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c0f14; --surface: #131820; --surface-2: #1a2029; --ink: #e8ecf2; --ink-2: #a6afbe; --ink-3: #7a8495;
+    --rule: #252d39; --rule-2: #1e252f; --hub: #84a6ff; --hub-ink: #0c0f14; --hub-soft: #18223a; --line: #45679f;
+    --line-pale: #24365a; --pending: #3a4352; --check: #5bc796; --check-soft: #12281e; --wait: #eab459; --wait-soft: #2c2312;
+    --fail: #ef7272; --tile-api: #142538; --tile-api-ink: #7fb4f5; --tile-db: #231c36; --tile-db-ink: #c29ae0;
+    --tile-file: #2b2416; --tile-file-ink: #d9b866; --tile-hub: #12281e; --tile-hub-ink: #5bc796;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0c0f14; --surface: #131820; --surface-2: #1a2029; --ink: #e8ecf2; --ink-2: #a6afbe; --ink-3: #7a8495;
+  --rule: #252d39; --rule-2: #1e252f; --hub: #84a6ff; --hub-ink: #0c0f14; --hub-soft: #18223a; --line: #45679f;
+  --line-pale: #24365a; --pending: #3a4352; --check: #5bc796; --check-soft: #12281e; --wait: #eab459; --wait-soft: #2c2312;
+  --fail: #ef7272; --tile-api: #142538; --tile-api-ink: #7fb4f5; --tile-db: #231c36; --tile-db-ink: #c29ae0;
+  --tile-file: #2b2416; --tile-file-ink: #d9b866; --tile-hub: #12281e; --tile-hub-ink: #5bc796;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 17px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: var(--hub); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--hub); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 720px) { .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+
+/* header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--f-display); font-weight: 650; font-size: 19px; letter-spacing: -0.02em; }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.brand small { font-family: var(--f-body); font-weight: 400; font-size: 13px; color: var(--ink-3); letter-spacing: 0; margin-left: 2px; }
+.nav { display: flex; gap: 22px; margin-left: auto; align-items: center; font-size: 15px; }
+.nav a { color: var(--ink-2); text-decoration: none; }
+.nav a:hover { color: var(--ink); }
+.nav .menu-uc { position: relative; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 8px; font-family: var(--f-body); font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--hub); color: var(--hub-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+.btn-ghost:hover { border-color: var(--ink-3); }
+.nav .btn { height: 36px; padding: 0 14px; font-size: 14px; color: var(--hub-ink); }
+@media (max-width: 860px) { .nav a:not(.btn) { display: none; } .brand small { display: none; } }
+
+/* labels */
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.mono { font-family: var(--f-mono); }
+
+/* hero */
+.hero { padding-block: 56px 40px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (min-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; } .hero { padding-block: 80px 56px; } }
+.hero h1 { font-size: clamp(2rem, 3.2vw, 2.7rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; margin-top: 18px; }
+.hero h1 em { font-style: normal; color: color-mix(in srgb, var(--ink-2) 55%, var(--ink-3)); }
+.hero .lede { font-size: 1.15rem; color: var(--ink-2); max-width: 34rem; margin-top: 22px; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hero .by { margin-top: 28px; font-size: 14px; color: var(--ink-3); }
+.hero-visual { display: grid; gap: 0; min-width: 0; }
+.hero-map { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px 14px 0 0; padding: 18px 18px 6px; }
+.hero-map svg { display: block; width: 100%; height: auto; }
+.map-caption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); padding: 0 2px 10px; }
+
+/* answer card */
+.answer { background: var(--surface); border: 1px solid var(--rule); border-top: none; border-radius: 0 0 14px 14px; padding: 18px 20px 20px; box-shadow: var(--shadow); }
+.answer .q { display: flex; justify-content: flex-end; }
+.answer .q span { background: var(--hub-soft); color: var(--ink); padding: 9px 14px; border-radius: 14px 14px 4px 14px; font-size: 15px; max-width: 30rem; }
+.answer .who { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); margin: 14px 0 8px; display: flex; gap: 10px; align-items: center; }
+.answer .who b { color: var(--ink-2); font-weight: 500; }
+.answer table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.answer th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+.answer td { padding: 9px 8px; border-bottom: 1px solid var(--rule-2); }
+.answer td a { text-decoration: none; }
+.answer .foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--f-body); white-space: nowrap; }
+.chip.ok { background: var(--check-soft); color: var(--check); }
+.chip.wait { background: var(--wait-soft); color: var(--wait); }
+.chip.info { background: var(--hub-soft); color: var(--hub); }
+.chip.plain { background: var(--surface-2); color: var(--ink-2); }
+.chip svg { width: 12px; height: 12px; }
+.sources { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.src { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 7px; background: var(--surface); }
+
+/* sections */
+section { padding-block: 60px; scroll-margin-top: 64px; }
+@media (min-width: 900px) { section { padding-block: 86px; } }
+.rule-top { border-top: 1px solid var(--rule); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 44px; }
+@media (min-width: 900px) { .sec-head { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } }
+.sec-head h2 { font-size: clamp(1.85rem, 3.4vw, 2.75rem); line-height: 1.08; max-width: 22ch; }
+.sec-head p { color: var(--ink-2); font-size: 1.08rem; max-width: var(--measure); margin-top: 16px; }
+.sec-head .eyebrow { padding-top: 10px; }
+
+/* statement */
+.statement { background: var(--ink); color: var(--paper); }
+.statement .wrap { display: grid; gap: 28px; }
+@media (min-width: 900px) { .statement .wrap { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } }
+.statement .eyebrow { color: color-mix(in srgb, var(--paper) 60%, var(--ink)); padding-top: 12px; }
+.statement p.big { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.7rem, 3.6vw, 2.9rem); line-height: 1.14; letter-spacing: -0.025em; max-width: 26ch; text-wrap: balance; }
+.statement p.big em { font-style: normal; color: color-mix(in srgb, var(--paper) 55%, var(--ink)); }
+.statement .cols { display: grid; gap: 24px; margin-top: 36px; grid-template-columns: minmax(0, 1fr); color: color-mix(in srgb, var(--paper) 78%, var(--ink)); font-size: 16px; }
+@media (min-width: 760px) { .statement .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.statement .cols b { display: block; color: var(--paper); font-family: var(--f-display); font-weight: 600; font-size: 17px; margin-bottom: 6px; }
+
+/* NxM */
+.nm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 900px) { .nm { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } }
+.nm figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 20px 20px 16px; min-width: 0; }
+.nm figure svg { width: 100%; height: auto; display: block; }
+.nm figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.nm figcaption strong { font-family: var(--f-display); font-size: 28px; font-weight: 650; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.nm .note { grid-column: 1 / -1; color: var(--ink-2); max-width: var(--measure); font-size: 16px; }
+@media (min-width: 900px) { .nm .note { grid-column: 2 / -1; } }
+
+/* steps */
+.steps { display: grid; gap: 72px; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 900px) { .step { grid-template-columns: 200px minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } }
+.step .num { font-family: var(--f-mono); font-size: 13px; color: var(--ink-3); padding-top: 6px; display: flex; gap: 10px; align-items: center; }
+.step .num i { font-style: normal; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--rule); color: var(--ink); font-size: 12px; }
+.step h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.15; }
+.step .txt p { color: var(--ink-2); margin-top: 14px; }
+.step .txt ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--ink-2); font-size: 15.5px; }
+.step .txt li { padding-left: 20px; position: relative; }
+.step .txt li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 8px; height: 1.5px; background: var(--ink-3); }
+.screen { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.screen svg { display: block; width: 100%; height: auto; }
+.screen figcaption { font-size: 12.5px; color: var(--ink-3); padding: 10px 14px; border-top: 1px solid var(--rule-2); font-family: var(--f-mono); }
+
+/* product svg common */
+.ui text { font-family: var(--f-body); fill: var(--ink); }
+.ui .m { font-family: var(--f-mono); }
+.ui .t2 { fill: var(--ink-2); }
+.ui .t3 { fill: var(--ink-3); }
+.ui .bg { fill: var(--paper); }
+.ui .card { fill: var(--surface); stroke: var(--rule); stroke-width: 1; }
+.ui .card-sel { fill: var(--surface); stroke: var(--hub); stroke-width: 2; }
+.ui .card-dash { fill: none; stroke: var(--pending); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.ui .bar { fill: var(--surface); stroke: var(--rule); }
+.ui .hair { stroke: var(--rule); stroke-width: 1; fill: none; }
+.ui .hair2 { stroke: var(--rule-2); stroke-width: 1; fill: none; }
+.ui .field { fill: var(--surface); stroke: var(--rule); }
+.ui .soft { fill: var(--surface-2); }
+.ui .accent { fill: var(--hub); }
+.ui .accent-t { fill: var(--hub-ink); }
+.ui .accent-s { stroke: var(--hub); fill: none; }
+.ui .tile-api { fill: var(--tile-api); } .ui .tile-api-i { fill: var(--tile-api-ink); stroke: var(--tile-api-ink); }
+.ui .tile-db { fill: var(--tile-db); } .ui .tile-db-i { fill: var(--tile-db-ink); stroke: var(--tile-db-ink); }
+.ui .tile-file { fill: var(--tile-file); } .ui .tile-file-i { fill: var(--tile-file-ink); stroke: var(--tile-file-ink); }
+.ui .tile-hub { fill: var(--tile-hub); } .ui .tile-hub-i { fill: var(--tile-hub-ink); stroke: var(--tile-hub-ink); }
+.ui .tag-ok { fill: var(--check-soft); } .ui .tag-ok-t { fill: var(--check); font-weight: 600; }
+.ui .tag-wait { fill: var(--wait-soft); } .ui .tag-wait-t { fill: var(--wait); font-weight: 600; }
+.ui .tag-info { fill: var(--hub-soft); } .ui .tag-info-t { fill: var(--hub); font-weight: 600; }
+.ui .tag-plain { fill: var(--surface-2); } .ui .tag-plain-t { fill: var(--ink-2); font-weight: 600; }
+.ui .edge { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; }
+.ui .edge-live { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 7 6; }
+.ui .edge-pend { fill: none; stroke: var(--pending); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 6; }
+.ui .edge-band { fill: none; stroke: var(--line-pale); stroke-width: 7; stroke-linecap: round; }
+.ui .edge-run { fill: none; stroke: var(--hub); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 10 12; animation: flow 1.1s linear infinite; }
+.ui .edge-mute { fill: none; stroke: var(--pending); stroke-width: 1.6; stroke-linecap: round; }
+.ui .edge-hi { fill: none; stroke: var(--hub); stroke-width: 2.4; stroke-linecap: round; }
+.ui .edge-hi-run { fill: none; stroke: var(--paper); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2 16; animation: flow 1.4s linear infinite; opacity: .9; }
+.ui .ok-s { stroke: var(--check); fill: none; } .ui .ok-f { fill: var(--check); }
+.ui .wait-f { fill: var(--wait); }
+.ui .strip { fill: var(--hub-soft); stroke: color-mix(in srgb, var(--hub) 35%, transparent); }
+.ui .chk { fill: var(--hub); } .ui .chk-off { fill: var(--surface); stroke: var(--ink-3); }
+.ui .hubnode { fill: var(--hub); }
+.ui .hubring { fill: none; stroke: var(--hub); stroke-opacity: .25; }
+.ui .bubble { fill: var(--hub-soft); }
+@keyframes flow { to { stroke-dashoffset: -44; } }
+@media (prefers-reduced-motion: reduce) { .ui .edge-run, .ui .edge-hi-run { animation: none; } }
+
+/* map section */
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 900px) { .mapwrap { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } }
+.mapwrap .screen .scroll { overflow-x: auto; }
+.mapwrap .screen .scroll svg { min-width: 760px; }
+.notes { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+@media (min-width: 760px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+.notes div { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 15px; color: var(--ink-2); }
+.notes b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; font-size: 15.5px; }
+.notes.trust { margin-top: 44px; }
+@media (min-width: 760px) { .notes.trust { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.trust-note { margin-top: 14px; font-size: 14px; color: var(--ink-3); }
+
+/* principles */
+.princ { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+@media (min-width: 720px) { .princ { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .princ { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.princ article { padding: 26px 24px 30px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; align-content: start; }
+@media (min-width: 720px) { .princ article { padding: 28px 28px 34px 0; } }
+.princ h3 { font-size: 1.2rem; line-height: 1.25; }
+/* the quoted line sits at the foot of its card, level with its neighbours' */
+.princ article { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
+.princ article > ul, .princ article > p { align-self: start; }
+.princ p { color: var(--ink-2); font-size: 15.5px; }
+.princ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; color: var(--ink-2); font-size: 15.5px; }
+.princ li { padding-left: 18px; position: relative; }
+.princ li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 8px; height: 1.5px; background: var(--ink-3); }
+.princ li b { color: var(--ink); font-weight: 600; }
+.princ .k { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+.princ q { display: block; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); quotes: none; background: var(--surface-2); border-radius: 6px; padding: 7px 10px; margin-top: 4px; }
+
+/* use case cards */
+.uc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 720px) { .uc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+.uc a { display: grid; gap: 14px; align-content: start; padding: 24px 24px 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
+.uc a:hover { border-color: var(--hub); }
+.uc h3 { font-size: 1.35rem; line-height: 1.2; }
+.uc p { color: var(--ink-2); font-size: 15.5px; }
+.uc .q2 { font-family: var(--f-display); font-weight: 500; font-size: 16px; color: var(--ink); border-left: 2px solid var(--hub); padding-left: 12px; }
+.uc .more { color: var(--hub); font-weight: 600; font-size: 14.5px; }
+.uc .status { justify-self: start; }
+
+/* pilot */
+.pilot { background: var(--surface); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.pilot-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 900px) { .pilot-grid { grid-template-columns: 200px minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } }
+.pilot h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1.08; }
+.pilot .lead { color: var(--ink-2); font-size: 1.1rem; margin-top: 16px; max-width: 32rem; }
+.pilot .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; align-items: center; }
+.pilot .addr { font-size: 14px; color: var(--ink-3); }
+.start-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 40px; }
+@media (min-width: 760px) { .start-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.stile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 18px 22px; border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); transition: border-color .15s ease; }
+.stile:hover { border-color: var(--hub); }
+.stile-t { font-family: var(--f-display); font-weight: 600; font-size: 1.2rem; line-height: 1.2; }
+.stile svg { width: 20px; height: 20px; grid-row: span 2; color: var(--ink-3); transition: transform .15s ease, color .15s ease; }
+.stile:hover svg { transform: translateX(3px); color: var(--hub); }
+.stile-s { font-size: 14.5px; color: var(--ink-2); }
+.stile-pilot { background: var(--hub); border-color: var(--hub); color: var(--hub-ink); }
+.stile-pilot .stile-s, .stile-pilot svg, .stile-pilot:hover svg { color: var(--hub-ink); }
+.stile-pilot:hover { filter: brightness(1.08); }
+.pilot ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: p; border-top: 1px solid var(--rule); }
+.pilot li { counter-increment: p; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.pilot li::before { content: counter(p); font-family: var(--f-mono); font-size: 13px; color: var(--ink-3); padding-top: 3px; grid-row: span 2; }
+.pilot li b { font-family: var(--f-display); font-weight: 600; font-size: 17.5px; }
+.pilot li span { color: var(--ink-2); font-size: 15.5px; }
+.pilot li.sep { counter-increment: none; display: block; padding: 14px 0 12px; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.pilot li.sep::before { content: none; }
+
+/* standards */
+.std { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 900px) { .std { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } }
+.std p { color: var(--ink-2); font-size: 16px; }
+.std h3 { font-size: 1.25rem; margin-bottom: 10px; }
+.std .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+@media (min-width: 900px) { .std .std-next { grid-column: 2; } }
+.std a.src { text-decoration: none; }
+.cmp { display: grid; gap: 12px; margin-top: 18px; }
+/* the two columns share their rows, so headings, lead lines and each pair of boxes line up */
+@media (min-width: 900px) {
+  .std-cmp > div:not(.eyebrow) { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; }
+  .std-cmp .cmp { display: contents; }
+  .std-cmp .cmp > div { margin-top: 12px; }
+  .std-cmp .cmp > div:first-child { margin-top: 18px; }
+}
+.cmp > div { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 16px; background: var(--surface); }
+.cmp > .now { border-color: color-mix(in srgb, var(--hub) 45%, var(--rule)); background: var(--hub-soft); }
+.cmp .k { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.cmp > .now .k { color: var(--hub); }
+.cmp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 15px; color: var(--ink-2); }
+.cmp li { padding-left: 22px; position: relative; }
+.cmp li::before { content: ""; position: absolute; left: 3px; top: .72em; width: 8px; height: 1.5px; background: var(--ink-3); }
+.cmp > .now li { color: var(--ink); }
+.cmp > .now li::before { content: "\2713"; left: 1px; top: 0; width: auto; height: auto; background: none; color: var(--hub); font-weight: 700; }
+
+/* footer */
+footer { padding-block: 48px 56px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-3); }
+footer .wrap { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { footer .wrap { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); } }
+footer b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 8px; font-size: 14px; }
+footer a { color: var(--ink-2); text-decoration: none; display: block; margin: 4px 0; }
+footer a:hover { color: var(--ink); }
+
+/* subpages */
+.page[hidden] { display: none !important; }
+.crumb { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+.crumb a { color: var(--ink-3); text-decoration: none; }
+.crumb a:hover { color: var(--ink); }
+.ind-hero { padding-block: 48px 24px; }
+@media (min-width: 900px) { .ind-hero { padding-block: 72px 32px; } }
+.ind-hero h1 { font-size: clamp(2.3rem, 5vw, 3.9rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; margin-top: 18px; max-width: 18ch; }
+.ind-hero .lede { color: var(--ink-2); font-size: 1.15rem; max-width: 40rem; margin-top: 22px; }
+.ind-hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; align-items: center; }
+.ind-map { margin-top: 36px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; }
+.ind-map svg { display: block; width: 100%; height: auto; }
+.qlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+.qlist li { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 900px) { .qlist li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: baseline; } }
+.qlist .qq { font-family: var(--f-display); font-weight: 500; font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.3; letter-spacing: -0.01em; }
+.qlist .qa { color: var(--ink-2); font-size: 15px; display: grid; gap: 8px; }
+.qwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .qwrap { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } }
+.qwrap ul { margin: 0; padding: 0; }
+.how3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (min-width: 900px) { .how3 { grid-template-columns: 200px repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.how3 article h3 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.3; }
+.how3 article p { color: var(--ink-2); font-size: 15.5px; }
+.days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 760px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+.day { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.day .eyebrow { margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
+.day table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.day th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12px; font-family: var(--f-mono); padding: 6px 6px; border-bottom: 1px solid var(--rule); text-transform: uppercase; letter-spacing: .05em; }
+.day td { padding: 8px 6px; border-bottom: 1px solid var(--rule-2); }
+.day td.new { color: var(--hub); font-weight: 600; }
+.day td.gone { color: var(--ink-3); text-decoration: line-through; }
+.dayq { color: var(--ink-2); font-size: 15px; margin: 0 0 24px; }
+.daynote { color: var(--ink-2); font-size: 15px; margin-top: 18px; max-width: var(--measure); }
+.qx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.qx { padding: 30px 0 34px; border-bottom: 1px solid var(--rule); display: grid; gap: 20px; }
+.qx-q { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px; }
+.qx-q .qq { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.25; letter-spacing: -0.015em; max-width: 34ch; }
+.qx-q .reads { font-size: 14px; color: var(--ink-3); display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qx-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .qx-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } }
+.qx-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; align-content: start; }
+.qx-steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; color: var(--ink-2); font-size: 15px; }
+.qx-steps li::before { content: counter(s); font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--rule); display: grid; place-items: center; margin-top: 1px; }
+.qx-steps .lbl { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 2px; grid-column: 1 / -1; }
+.qx-steps li.head { display: block; counter-increment: none; }
+.qx-steps li.head::before { display: none; }
+.qx-ans { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.qx-ans .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 6px; }
+.qx-ans .top span:first-child { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.qx-ans .say { font-size: 14.5px; margin-bottom: 8px; }
+.qx-ans .tbl { overflow-x: auto; }
+.qx-ans table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.qx-ans th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 11px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.qx-ans td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
+.qx-ans td:first-child { color: var(--hub); font-weight: 500; }
+.qx-ans .foot { margin-top: 12px; display: grid; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+.paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+.path { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 28px 28px 26px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.path-main { border-color: var(--hub); box-shadow: 0 0 0 1px var(--hub) inset; }
+.path h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.15; }
+.path > p { color: var(--ink-2); font-size: 15.5px; }
+.path .ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 6px; }
+.path .addr { font-size: 14px; color: var(--ink-3); }
+a.addr:hover { color: var(--hub); }
+.term { background: #0f141c; color: #d8dee9; border-radius: 12px; overflow: hidden; font-family: var(--f-mono); font-size: 13px; min-width: 0; border: 1px solid #1e2632; }
+.term-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: #151b25; border-bottom: 1px solid #1e2632; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #8b95a7; }
+.term-bar span:first-child { color: #9db8ff; }
+.term-lines { list-style: none; margin: 0; padding: 12px 0; counter-reset: t; }
+.term-lines li { counter-increment: t; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 12px 3px 0; min-height: 28px; }
+.term-lines li::before { content: counter(t); text-align: right; color: #4c5668; font-size: 11.5px; }
+.term-lines li.c { color: #6f7a8e; }
+.term-lines code { font: inherit; color: #e6ebf3; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.term-lines .cp { font: inherit; font-size: 11px; color: #8b95a7; background: transparent; border: 1px solid #2a3342; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.term-lines .cp:hover { color: #e6ebf3; border-color: #4c5668; }
+.term-foot { padding: 10px 16px 14px; border-top: 1px solid #1e2632; color: #8b95a7; font-size: 12.5px; }
+.term-foot code { font: inherit; color: #9db8ff; }
+.gs-steps { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: g; border-top: 1px solid var(--rule-2); }
+.gs-steps li { counter-increment: g; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid var(--rule-2); }
+.gs-steps li::before { content: counter(g); font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-3); grid-row: span 2; padding-top: 2px; }
+.gs-steps b { font-weight: 600; font-size: 15.5px; }
+.gs-steps span { color: var(--ink-2); font-size: 14.5px; }
+.needs, .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+@media (min-width: 760px) { .needs, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+.needs div, .faq div { padding: 20px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; align-content: start; }
+.needs b, .faq b { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.needs span, .faq span { color: var(--ink-2); font-size: 15px; }
+.gs-flow { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .gs-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gs-flow li { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 16px 18px; display: grid; gap: 6px; align-content: start; position: relative; }
+.gs-flow li .mono { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.gs-flow li b { font-family: var(--f-display); font-weight: 600; font-size: 16.5px; }
+.gs-flow li span:last-child { color: var(--ink-2); font-size: 14.5px; }
+.example-tag { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); border: 1px dashed var(--rule); border-radius: 5px; padding: 1px 6px; }
+.how-flow { margin-top: 8px; }
+.how-flow li .mono { text-transform: none; letter-spacing: 0; }
+.how-more { margin-top: 28px; }
+.next-uc { display: flex; flex-wrap: wrap; gap: 10px; }
+.next-uc a { font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; background: var(--surface); }
+.next-uc a:hover { border-color: var(--hub); color: var(--hub); }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 960px) { .contact-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; } }
+.cform { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; display: grid; gap: 22px; min-width: 0; }
+@media (max-width: 520px) { .cform { padding: 20px; } }
+.cform fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.cform legend, .cform label > span { font-weight: 600; font-size: 14.5px; padding: 0; margin-bottom: 8px; }
+.cform label { display: grid; gap: 0; min-width: 0; }
+.cform .opt { font-weight: 400; color: var(--ink-3); }
+.cform .row2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 640px) { .cform .row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cform input[type=text], .cform input[type=email], .cform select, .cform textarea {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0; }
+.cform textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.cform input:focus, .cform select:focus, .cform textarea:focus { outline: 2px solid var(--hub); outline-offset: 1px; border-color: transparent; }
+.cform .hint { font-size: 13.5px; color: var(--ink-3); margin-top: 6px; }
+.topics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 640px) { .topics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.topics label { position: relative; border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 12px 40px; cursor: pointer; display: grid; gap: 2px; background: var(--paper); }
+.topics input { position: absolute; left: 14px; top: 15px; accent-color: var(--hub); margin: 0; }
+.topics b { font-size: 15px; font-weight: 600; }
+.topics small { font-size: 13px; color: var(--ink-2); }
+.topics label:has(input:checked) { border-color: var(--hub); box-shadow: 0 0 0 1px var(--hub) inset; }
+.cform .send { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.cform .send p { font-size: 13.5px; color: var(--ink-3); margin: 0; max-width: 40ch; }
+.cform .sent { border: 1px solid var(--check); background: var(--check-soft); color: var(--ink); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; }
+.contact-side { display: grid; gap: 28px; align-content: start; }
+.contact-side h3 { font-family: var(--f-display); font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+.contact-side p { color: var(--ink-2); font-size: 15px; margin: 0; }
+
+/* how it works: two ways through the same four steps */
+.hw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .hw { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } .hw > * { grid-column: 2; } }
+.hw-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); justify-self: start; }
+.hw-tab { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-2); background: transparent; border: 0; border-radius: 7px; padding: 8px 16px; cursor: pointer; }
+.hw-tab:hover { color: var(--ink); }
+.hw-tab[aria-selected="true"] { background: var(--hub); color: var(--hub-ink); }
+.hw-tab:focus-visible { outline: 2px solid var(--hub); outline-offset: 2px; }
+.hw-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.hw-step { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 6px 14px; padding: 22px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+@media (min-width: 900px) { .hw-step { grid-template-columns: 36px minmax(0, 5fr) minmax(0, 6fr); gap: 24px; } }
+.hw-n { font-family: var(--f-mono); font-size: 13px; color: var(--ink-3); padding-top: 3px; }
+.hw-txt { display: grid; gap: 6px; min-width: 0; }
+.hw-txt b { font-family: var(--f-display); font-weight: 600; font-size: 18px; }
+.hw-txt span { color: var(--ink-2); font-size: 15.5px; }
+.hw-step > :last-child { grid-column: 2; min-width: 0; }
+@media (min-width: 900px) { .hw-step > :last-child { grid-column: 3; } }
+.hw-code { margin: 0; background: #0f141c; border: 1px solid #1e2632; border-radius: 10px; padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; line-height: 1.7; color: #e6ebf3; overflow-x: auto; white-space: pre; }
+.hw-code .c { color: #6f7a8e; }
+.hw-code .p { color: #9db8ff; }
+.hw-shot { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.hw-shot svg { display: block; width: 100%; height: auto; }
+.hw-step.hw-you { background: var(--hub-soft); border-bottom-color: color-mix(in srgb, var(--hub) 30%, var(--rule)); padding-inline: 16px; margin-inline: -16px; border-radius: 0; }
+.hw-you .hw-n { color: var(--hub); font-weight: 500; }
+.hw-you .hw-txt em { font-style: normal; font-weight: 600; color: var(--hub); }
+.hw-inbox { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; box-shadow: var(--shadow); }
+.hw-inbox .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.hw-inbox .t { font-weight: 600; font-size: 15px; }
+.hw-inbox .m { font-size: 13px; color: var(--ink-2); }
+.hw-inbox .b { display: flex; flex-wrap: wrap; gap: 8px; }
+.hw-inbox .btn { height: 32px; padding: 0 12px; font-size: 13.5px; cursor: default; }
+.hw .how-more { margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Graphverse, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 5.5c9 0 10.5 8.5 18 8.5"/><path d="M3 14h18"/><path d="M3 22.5c9 0 10.5-8.5 18-8.5"/></g><circle cx="22.5" cy="14" r="3.6" fill="var(--hub)"/></svg>
+      Graphverse <small>by AtomGraph</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how-it-works">How it works</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#principles">Checks and approvals</a>
+      <a class="btn btn-primary" href="#get-started">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<div class="page" id="page-home" data-page="home">
+
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">AI-assisted data integration</div>
+        <h1>Graphverse doesn&rsquo;t run your company. <em>It gets your company&rsquo;s data ready for the people and agents who do.</em></h1>
+        <p class="lede">Graphverse connects your databases, applications, APIs and files so people and AI agents can query them together. AI drafts and tests the data models, mappings and checks. Your team approves the mappings or sets rules for automatic approval. Scheduled synchronisation keeps the data current.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#get-started">Get started</a>
+          <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-map">
+          <div class="map-caption"><span>Your systems</span><span>Dataspaces</span><span>Used by people and AI agents</span></div>
+          <div id="hero-map"></div>
+        </div>
+        <div class="answer" aria-label="An example answer">
+          <div class="q"><span>Which customers have an open issue and emailed us since 9 November?</span></div>
+          <div class="who"><b>Assistant</b> read Customer API, Jira and Gmail &middot; 12 steps</div>
+          <table>
+            <thead><tr><th>Customer</th><th>Open issue</th><th>Last email</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#support">Acme A/S</a></td><td class="mono">SUP-9</td><td>12 Nov 2026</td></tr>
+              <tr><td><a href="#support">Nordlys ApS</a></td><td class="mono">SUP-14</td><td>18 Nov 2026</td></tr>
+            </tbody>
+          </table>
+          <div class="foot">
+            <span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Every date found in the result</span>
+            <span>Each name links to its record. <a href="#principles">Show the query</a></span>
+            <span class="example-tag">Made-up example</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="notes trust">
+        <div><b>Your infrastructure</b>Self-hosted, with Docker on a server you control.</div>
+        <div><b>Read-only integration</b>It reads your source systems and changes nothing in them.</div>
+        <div><b>Your credentials</b>Your system logins and your model API key, kept on your server.</div>
+        <div><b>Open standards</b>Data and ontologies in W3C standards, yours to take with you.</div>
+      </div>
+      <p class="trust-note">Drafting and answering send samples of your data and rows of results to the model provider you configure. <a href="#faq">What is sent</a></p>
+    </div>
+  </div>
+
+  <section class="rule-top">
+    <div class="wrap std std-cmp">
+      <div class="eyebrow" style="padding-top:6px">The approach</div>
+      <div>
+        <h3>AI drafts the integration. The approved mappings run it.</h3>
+        <p>Integration within reach of a company with no data engineering team.</p>
+        <div class="cmp">
+          <div>
+            <span class="k">Until now</span>
+            <ul>
+              <li>Developers or consultants design the data models</li>
+              <li>They write the mappings by hand</li>
+              <li>They maintain the pipelines when a source changes</li>
+            </ul>
+          </div>
+          <div class="now">
+            <span class="k">With Graphverse</span>
+            <ul>
+              <li>AI drafts the data models, mappings and checks</li>
+              <li>It tests them against your data and revises what fails</li>
+              <li>Your team reviews and approves, or sets a rule that approves drafts passing every check</li>
+              <li>The approved mapping runs every scheduled copy, with no AI model in that step</li>
+              <li>When a source&rsquo;s fields change, a new draft waits for approval</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Each system is mapped once.</h3>
+        <p>A connector reaches one system. Integration links the data across them.</p>
+        <div class="cmp">
+          <div>
+            <span class="k">A connector per system</span>
+            <ul>
+              <li>The agent reads each system at question time</li>
+              <li>It joins the results itself</li>
+              <li>It does that again for every question</li>
+            </ul>
+          </div>
+          <div class="now">
+            <span class="k">Graphverse</span>
+            <ul>
+              <li>Each system is mapped once into a data model</li>
+              <li>Records are linked across systems</li>
+              <li>Mappings are kept as reviewed documents</li>
+              <li>People, agents and models query the linked data, within their own permissions</li>
+              <li>A query that worked can be saved and run again</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="rule-top">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">How it works</div>
+        <div>
+          <h2>Each system is connected in four steps.</h2>
+        </div>
+      </div>
+      <div class="hw">
+        <div class="hw-tabs" role="tablist" aria-label="Two ways through the steps">
+          <button type="button" class="hw-tab" role="tab" id="hw-tab-agent" aria-controls="hw-agent" aria-selected="true">With your agent</button>
+          <button type="button" class="hw-tab" role="tab" id="hw-tab-browser" aria-controls="hw-browser" aria-selected="false" tabindex="-1">In the browser</button>
+        </div>
+
+        <div id="hw-agent" role="tabpanel" aria-labelledby="hw-tab-agent">
+          <ol class="hw-steps">
+            <li class="hw-step">
+              <span class="hw-n">01</span>
+              <div class="hw-txt"><b>Connect a source</b><span>Ask a coding agent such as Claude Code in plain words. With the Graphverse plugin it connects the file, database, API or service.</span></div>
+<pre class="hw-code"><span class="p">&gt; Connect orders.csv and copy it into Operations</span>
+gv source add --file orders.csv --title "Orders"</pre>
+            </li>
+            <li class="hw-step">
+              <span class="hw-n">02</span>
+              <div class="hw-txt"><b>Draft the mapping</b><span>The agent has the mapping drafted and tries it on the real data, loading nothing.</span></div>
+<pre class="hw-code"><span class="c"># tries the draft on the real data, loading nothing</span>
+gv run wait "$(gv run start --dry "$SOURCE")"
+<span class="c"># what waits for a person</span>
+gv inbox</pre>
+            </li>
+            <li class="hw-step hw-you">
+              <span class="hw-n">03</span>
+              <div class="hw-txt"><b>You approve</b><span><em>The agent stops here.</em> Nothing is copied until the mapping is approved, by you or by a standing rule you made for drafts that pass every check. Tell the agent, and it records the approval as yours, or approve in the decisions inbox.</span></div>
+<pre class="hw-code"><span class="c"># what waits for you, with the dry run's result</span>
+gv inbox
+<span class="p">&gt; Approve the Orders mapping</span>
+gv approve "$MAPPING"
+<span class="c"># or send it back with a reason</span>
+gv return "$MAPPING" --reason "Order dates are text"</pre>
+            </li>
+            <li class="hw-step">
+              <span class="hw-n">04</span>
+              <div class="hw-txt"><b>Ask a question</b><span>Your agent, or anyone you let into the dataspace, asks in plain words. The answer comes with its query and the sources it read.</span></div>
+<pre class="hw-code"><span class="p">&gt; Which customers have an open order
+  with an office chair?</span>
+
+Two customers have an open order
+with an office chair:
+  Acme A/S       open since 2 Dec
+  Nordlys ApS    open since 9 Dec
+<span class="c"># read from Orders; every customer here was
+# found in the query's result</span></pre>
+            </li>
+          </ol>
+        </div>
+
+        <div id="hw-browser" role="tabpanel" aria-labelledby="hw-tab-browser" hidden>
+          <ol class="hw-steps">
+            <li class="hw-step">
+              <span class="hw-n">01</span>
+              <div class="hw-txt"><b>Connect a source</b><span>Press Connect data and pick where the data lives: a file, a database, an API, or a service such as Jira or Workday.</span></div>
+              <figure class="hw-shot" id="hw-shot-connect"></figure>
+            </li>
+            <li class="hw-step">
+              <span class="hw-n">02</span>
+              <div class="hw-txt"><b>Draft the mapping</b><span>Tick &ldquo;Set it up for me&rdquo; and the model drafts the mapping and makes a dry run against the real data.</span></div>
+              <figure class="hw-shot" id="hw-shot-setup"></figure>
+            </li>
+            <li class="hw-step hw-you">
+              <span class="hw-n">03</span>
+              <div class="hw-txt"><b>You approve</b><span>Nothing is copied until a person approves the mapping in the decisions inbox, or a standing rule they made approves drafts that pass every check. Either way, it is the same inbox.</span></div>
+              <div class="hw-inbox" aria-label="The decisions inbox">
+                <div class="row"><span class="t">Orders mapping</span><span class="chip wait">Waiting for review</span></div>
+                <span class="m">Dry run: every check passes &middot; data goes to Operations</span>
+                <div class="b"><span class="btn btn-primary">Approve</span><span class="btn btn-ghost">Back to draft</span></div>
+              </div>
+            </li>
+            <li class="hw-step">
+              <span class="hw-n">04</span>
+              <div class="hw-txt"><b>Ask a question</b><span>Ask the assistant in plain words. The answer comes with its query and the sources it read.</span></div>
+              <figure class="hw-shot" id="hw-shot-ask"></figure>
+            </li>
+          </ol>
+        </div>
+
+        <p class="how-more"><a class="btn btn-ghost" href="#how-it-works">See each step in the product</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="home-days"></div>
+
+  <section class="statement">
+    <div class="wrap">
+      <div class="eyebrow">Dataspaces</div>
+      <div>
+        <p class="big">Connect one part of your business at a time. <em>Each part keeps its own data model and permissions. One question can read several, with the asker&rsquo;s own permissions.</em></p>
+        <div class="cols">
+          <p><b>A data model for each part</b>Customers, Service and People each have their own data model, drafted with the mappings of the sources that go into them. One can change without the others changing theirs.</p>
+          <p><b>Linked where they meet</b>When an issue in Service names a customer in Customers, the two records are linked as the data is copied. The rules that make the links are drafted with the mappings and approved like them.</p>
+          <p><b>Questions across dataspaces</b>&ldquo;Which customers have an open issue and emailed us this week?&rdquo; reads Customers and Service in one answer, each with the asker&rsquo;s own permissions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap std">
+      <div class="eyebrow" style="padding-top:6px">Beyond the assistant</div>
+      <div>
+        <h3>The assistant is one way to use the data.</h3>
+        <p>What Graphverse builds is a knowledge graph of your records, and it does not depend on the assistant. Each record is a page you can open and follow to the records linked to it. Your own applications, reports and agents can query the same data with SPARQL, and each dataspace checks the permissions of whoever asks.</p>
+      </div>
+      <div>
+        <h3>Change the model, keep the integration.</h3>
+        <p>The data models, mappings and data stay on your server in W3C standards. Drafting and answering use Anthropic&rsquo;s Claude by default, or OpenAI. Switching the model, or building a new application, does not mean connecting the source systems again. If you leave, you take the data and its ontologies in a standard format that other RDF tools read.</p>
+        <div class="chips"><span class="src">RDF</span><span class="src">SPARQL</span><span class="src">SHACL</span><span class="src">OWL</span><span class="src">PROV</span></div>
+      </div>
+      <div class="std-next">
+        <h3>Building AI agents for other companies?</h3>
+        <p>Your agents can query integrated business data, so you do not build and maintain a separate integration for each agent. Graphverse connects the underlying systems, links their records and keeps the data current. Agents query it with SPARQL, each within the permissions it was given. Running Graphverse on a customer&rsquo;s infrastructure takes a partner agreement with AtomGraph.</p>
+        <div class="chips"><a class="src" href="#contact/partner">Discuss a partnership</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="principles" class="rule-top">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Checks and approvals</div>
+        <div>
+          <h2>AI proposes. You set the rules.</h2>
+          <p>Every answer comes with its query and the sources it read, and the table under it is the query&rsquo;s result itself. Graphverse marks any number or date in the answer&rsquo;s text that does not occur in that result. That catches invented values. A real value given to the wrong record is not caught, so read the query.</p>
+        </div>
+      </div>
+      <div class="princ">
+        <article>
+          <span class="k">Answers</span>
+          <h3>Numbers and dates found in the result</h3>
+          <ul>
+            <li>Each number and date is looked up in the query&rsquo;s result, and the query is shown.</li>
+            <li>A value that is not in the result is marked.</li>
+            <li>A saved question runs again when a mapping or data model it depends on is approved.</li>
+            <li>It is flagged if it stops returning rows, misses a value you said to expect, or no longer runs.</li>
+          </ul>
+          <q>The underlined values were not found in the result</q>
+        </article>
+        <article>
+          <span class="k">Changes</span>
+          <h3>Changes wait for approval</h3>
+          <ul>
+            <li>Graphverse proposes: a new draft when a source&rsquo;s fields change, or how much of a large source to copy.</li>
+            <li>A person approves, or a standing rule they made.</li>
+            <li>They can revoke the rule.</li>
+            <li>Passing every check means the data fits the drafted checks, not that the mapping says what you meant.</li>
+          </ul>
+          <q>Approved automatically for Lena Park</q>
+        </article>
+        <article>
+          <span class="k">History</span>
+          <h3>A record of every step</h3>
+          <ul>
+            <li>Drafts, approvals, runs and decisions are documents.</li>
+            <li>Each run names the version of the mapping and checks it used.</li>
+          </ul>
+          <q>Changed since approval</q>
+        </article>
+        <article>
+          <span class="k">Access</span>
+          <h3>Permissions per dataspace</h3>
+          <ul>
+            <li>Data goes into dataspaces such as Customers, Service or People, each with its own members.</li>
+            <li>HR records can sit in a dataspace of their own.</li>
+          </ul>
+          <q>Its data goes to People</q>
+        </article>
+        <article>
+          <span class="k">Storage</span>
+          <h3>Copied or read live, per source</h3>
+          <ul>
+            <li><b>Copied:</b> synchronised on a schedule. Each copy says where it came from and when.</li>
+            <li><b>Live:</b> read where it is when someone asks. Its records are not copied into Graphverse.</li>
+            <li>Either way, the rows a draft or a question reads are sent to the model provider.</li>
+            <li>A run&rsquo;s log keeps what its tools printed.</li>
+          </ul>
+          <q>Live: read where it is, not copied</q>
+        </article>
+        <article>
+          <span class="k">Secrets</span>
+          <h3>Credentials are kept by name</h3>
+          <ul>
+            <li>An API key or a database password stays in a file on your server.</li>
+            <li>The data holds only its name.</li>
+            <li>A value written in its place is refused.</li>
+          </ul>
+          <q>Secret name: support-customers-key</q>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="use-cases" class="rule-top">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Use cases</div>
+        <div>
+          <h2>Questions that need more than one system.</h2>
+        </div>
+      </div>
+      <div class="uc">
+        <a href="#support">
+          <span class="chip ok status">Tested end to end with test APIs</span>
+          <h3>Customer support and service</h3>
+          <p>Joins customer records, Jira issues and the support inbox in one answer.</p>
+          <span class="q2">Which customers have an open issue and emailed us this week?</span>
+          <span class="more">Customer support &rarr;</span>
+        </a>
+        <a href="#hr">
+          <span class="chip ok status">Workday connector tested against a test API</span>
+          <h3>HR and workforce</h3>
+          <p>Copies people from Workday or BambooHR into a restricted area and links them to their work.</p>
+          <span class="q2">Which people who left last month still have active accounts?</span>
+          <span class="more">HR and workforce &rarr;</span>
+        </a>
+        <a href="#manufacturing">
+          <span class="chip plain status">Available for pilot</span>
+          <h3>Manufacturing and product data</h3>
+          <p>Links what the ERP, engineering exports, supplier files and work orders say about each product.</p>
+          <span class="q2">Which open orders include a part with an engineering change still pending?</span>
+          <span class="more">Manufacturing &rarr;</span>
+        </a>
+        <a href="#public-sector">
+          <span class="chip plain status">Available for pilot</span>
+          <h3>Public sector and registers</h3>
+          <p>Links registers by the official codes they share, and reads sensitive ones where they are.</p>
+          <span class="q2">Which permit holders are dissolved or in liquidation?</span>
+          <span class="more">Public sector &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-top">
+    <div class="wrap std">
+      <div class="eyebrow" style="padding-top:6px">Our work</div>
+      <div>
+        <h3>Lithuania&rsquo;s registers, linked.</h3>
+        <p><a href="https://linkeddata.lt/" target="_blank" rel="noopener">linkeddata.lt</a> links official Lithuanian register data from the Centre of Registers, the Seimas Chancellery and Wikidata: administrative units, members of the Seimas, parties, legal entities and classifiers. AtomGraph built it on LinkedDataHub, the platform Graphverse runs on. It is a LinkedDataHub deployment and does not use Graphverse.</p>
+      </div>
+      <div>
+        <h3>What is tested today.</h3>
+        <p>Each kind of source has been tested end to end with a drafting model, against test APIs and a test database. The tests: a CSV file and its replacement, a PostgreSQL database read live and copied, a Workday API, and customer, issue and email APIs joined in one query. These runs are made by hand, not on every build.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pilot" class="pilot">
+    <div class="wrap pilot-grid">
+      <div class="eyebrow" style="padding-top:12px">Start here</div>
+      <div>
+        <h2>A fixed-price pilot on your own data.</h2>
+        <p class="lead">One workflow that needs data from several of your systems, evaluated against twenty questions agreed with your team. The pilot has a fixed scope, price and duration. Running the integration afterwards is a subscription.</p>
+      </div>
+      <ol>
+        <li class="sep">The fixed-price pilot</li>
+        <li><b>Scope.</b><span>Choose one workflow your team runs today, the systems it needs, and twenty questions, each with the answer you expect or how to judge it.</span></li>
+        <li><b>Integrate.</b><span>We connect those systems on a server you control, draft the mappings and review the results with you. Sources that cannot be copied are read where they are; the rows a question reads still go to the model provider.</span></li>
+        <li><b>Evaluate.</b><span>We test the twenty questions and report which were answered correctly, which were not and why, and what to connect or fix for the rest. You keep the connected systems and the approved data models and mappings.</span></li>
+        <li class="sep">Afterwards, under a subscription</li>
+        <li><b>Operate.</b><span>The integration keeps running on your server, with the licence, support, maintenance and updates.</span></li>
+        <li><b>Extend.</b><span>Connect more systems, dataspaces and applications as you need them.</span></li>
+      </ol>
+    </div>
+    <div class="wrap start-tiles">
+      <a class="stile stile-pilot" href="#contact/pilot"><span class="stile-t">Book a pilot</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="stile-s">We set it up with you on your data, at a fixed price.</span></a>
+      <a class="stile stile-self" href="#get-started"><span class="stile-t">Run it yourself</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="stile-s">Evaluate it free for 30 days, with Docker on one machine.</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap std">
+      <div class="eyebrow" style="padding-top:6px">Foundations</div>
+      <div>
+        <h3>Built on LinkedDataHub.</h3>
+        <p>Graphverse runs on LinkedDataHub, AtomGraph&rsquo;s open-source data platform. It runs on a server you control, and your data is stored there. Drafting sends samples of the data to the model provider, and answering sends the question and rows of the result.</p>
+        <div class="chips"><a class="src" href="https://atomgraph.com/" target="_blank" rel="noopener">atomgraph.com</a><a class="src" href="https://linkeddatahub.com/" target="_blank" rel="noopener">linkeddatahub.com</a></div>
+      </div>
+      <div>
+        <h3>Source code for subscribers.</h3>
+        <p>Graphverse is commercial software and comes as Docker images. A subscription includes the licence. Subscribers get the source code on request, under the licence agreement, so your team can read what runs next to your data.</p>
+        <div class="chips"><a class="src" href="#contact/source">Ask for the source code</a></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<div class="page" id="page-how" data-page="how" hidden>
+  <div class="ind-hero"><div class="wrap">
+    <div class="crumb"><a href="#home">Graphverse</a><span>/</span><span>How it works</span></div>
+    <h1>Each system is connected in four steps.</h1>
+    <p class="lede">An AI model drafts the connector, the mapping and the checks for each system. A person approves them, or lets Graphverse approve, under their name, the drafts that pass every check. Every run after that is recorded with the mapping version it used.</p>
+  </div></div>
+
+  <section id="steps" class="rule-top" style="padding-top:56px">
+    <div class="wrap">
+
+      <div class="steps">
+        <div class="step">
+          <div class="num"><i>1</i> Connect</div>
+          <div class="txt">
+            <h3>Connect what you already have.</h3>
+            <p>Pick where the data lives and where it should go. Nothing runs until you press Connect.</p>
+            <ul>
+              <li>Files: CSV, JSON, XML or Excel workbooks, one file or an archive of them, uploaded or by link. Map files too: GeoJSON, GeoPackage or a zipped shapefile.</li>
+              <li>An API with an OpenAPI description. Its connector is drafted for you.</li>
+              <li>Databases, queried live or copied in on a schedule.</li>
+              <li>Services you already use, such as Google Workspace, Jira or GitHub. Others, such as Workday, through their API.</li>
+            </ul>
+          </div>
+          <figure class="screen"><div id="scr-connect"></div><figcaption>Connect data, as the product shows it</figcaption></figure>
+        </div>
+
+        <div class="step">
+          <div class="num"><i>2</i> Draft</div>
+          <div class="txt">
+            <h3>AI drafts the mapping and tests it on your data.</h3>
+            <p>For each source the model drafts a connector, a mapping into the ontology of its dataspace, and the checks the data must pass. Then it makes a dry run against the real data, so you see the records before they are loaded.</p>
+            <ul>
+              <li>Say what you want in plain words, or leave it to the draft.</li>
+              <li>A run goes through Fetch, Convert, Make documents, Check and Load, and records each step.</li>
+              <li>Each drafted connector and mapping records which model wrote it.</li>
+            </ul>
+          </div>
+          <figure class="screen"><div id="scr-setup"></div><figcaption>A dry run of the Customer API mapping</figcaption></figure>
+        </div>
+
+        <div class="step">
+          <div class="num"><i>3</i> Approve</div>
+          <div class="txt">
+            <h3>A person approves it, or sets a rule that does.</h3>
+            <p>Drafts wait for review, and nothing is copied until a mapping is approved. Tick &ldquo;Set it up for me&rdquo; and Graphverse drafts, tests and prepares the source on your behalf. Tick &ldquo;Load it without my review when every check passes&rdquo; as well, and it approves the drafts that pass, under your name. For a large source it asks first, proposing to copy everything, a recent window, or to read it live, with how long the first copy and each refresh would take.</p>
+            <ul>
+              <li>Approve, or send it back to draft with a reason.</li>
+              <li>&ldquo;Approve decisions like this automatically&rdquo; makes a standing rule. You can revoke it.</li>
+              <li>A mapping that changes after approval is flagged.</li>
+              <li>Passing every check means the data fits the drafted checks, not that the mapping says what you meant. The dry run&rsquo;s records are there to read.</li>
+            </ul>
+          </div>
+          <figure class="screen"><div id="scr-decisions"></div><figcaption>The decisions inbox</figcaption></figure>
+        </div>
+
+        <div class="step">
+          <div class="num"><i>4</i> Ask</div>
+          <div class="txt">
+            <h3>Ask a question in plain words.</h3>
+            <p>The assistant writes the query, runs it, and answers from the result. You can open the query and every step it took. The table under the answer is the query&rsquo;s result itself. Each number and date in the answer&rsquo;s text is looked up in that result, and a value that is not there is marked.</p>
+            <ul>
+              <li>One question can cross customers, tickets and email.</li>
+              <li>Each name in an answer links to the record behind it.</li>
+              <li>A record copied from an API links to its live record in the source.</li>
+            </ul>
+          </div>
+          <figure class="screen"><div id="scr-assistant"></div><figcaption>An answer with its steps and its check</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="overview" class="rule-top">
+    <div class="wrap mapwrap">
+      <div class="eyebrow" style="padding-top:10px">The overview</div>
+      <div style="min-width:0">
+        <h2 style="font-size:clamp(1.85rem,3.4vw,2.75rem);line-height:1.08;max-width:22ch">The overview shows how your data flows.</h2>
+        <p style="color:var(--ink-2);font-size:1.08rem;max-width:var(--measure);margin:16px 0 36px">The overview draws each source, the mapping that reshapes it, and the area where people read it. Press a card to see where it stands and what to do next.</p>
+        <figure class="screen"><div class="scroll"><div id="scr-map"></div></div><figcaption>The front page. The lines show what is copied, what is read live, what is copying now and what waits.</figcaption></figure>
+        <div class="notes">
+          <div><b>Sources, mappings, dataspaces</b>Three columns, read left to right: where the data is, how it is reshaped, and where people read it.</div>
+          <div><b>The state of every line</b>A solid line is copied. A dashed line is read live. A moving line is copying now. A red line failed its last copy. A dotted one has nothing flowing yet.</div>
+          <div><b>Pending decisions</b>Waiting for review, failed or running, counted at the top. The inbox in the header holds what waits for a decision.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= USE CASES ================= -->
+<!-- ================= GET STARTED ================= -->
+<div class="page" id="page-start" data-page="start" hidden>
+  <div class="ind-hero"><div class="wrap">
+    <div class="crumb"><a href="#home">Graphverse</a><span>/</span><span>Get started</span></div>
+    <h1>Start with your own data.</h1>
+    <p class="lede">Graphverse runs on a server you control, next to the systems it reads. There are two ways in: a pilot we run with you, or a free evaluation you install yourself.</p>
+  </div></div>
+
+  <section class="rule-top" style="padding-top:56px"><div class="wrap">
+    <div class="paths">
+      <article class="path path-main">
+        <div class="eyebrow">With us</div>
+        <h2>A fixed-price pilot</h2>
+        <p>We connect the systems behind one workflow, evaluate Graphverse against twenty questions agreed with your team, and report which were answered correctly and what to fix or connect for the rest. You keep the connected systems and the approved data models and mappings. If you extend it, Graphverse continues as a subscription: the licence, support, maintenance and updates on your server.</p>
+        <ol class="gs-steps">
+          <li><b>Tell us the workflow.</b><span>The questions it raises, and which systems hold the data for them.</span></li>
+          <li><b>We agree the scope and the price.</b><span>It covers one workflow and takes a few weeks.</span></li>
+          <li><b>We set it up together.</b><span>On your server, with read access to the systems in scope.</span></li>
+          <li><b>You get the report.</b><span>It lists the questions that passed evaluation, the ones that failed and why, and what to connect next.</span></li>
+        </ol>
+        <div class="ctas"><a class="btn btn-primary" href="#contact/pilot">Book a pilot</a></div>
+      </article>
+      <article class="path">
+        <div class="eyebrow">On your own</div>
+        <h2>Evaluate it yourself, free</h2>
+        <p>If you would rather try it first, install it yourself. The evaluation is free for 30 days, for your own organisation and your own data. To keep using it after that, a subscription gives you the licence, support, maintenance and updates. It runs with Docker on one machine: a server, a VM or your laptop. Then connect your data from a coding agent such as Claude Code, or in the browser.</p>
+        <div class="term" aria-label="Install commands">
+          <div class="term-bar"><span>Docker and Claude Code</span><span>Linux &middot; macOS &middot; x86-64 / ARM64</span></div>
+          <ol class="term-lines">
+            <li class="c"># get the setup</li>
+            <li><code>curl -fsSL https://graphverse.com/compose.yaml -o compose.yaml</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            <li class="c"># your key for the drafting model</li>
+            <li><code>echo "ANTHROPIC_API_KEY=sk-ant-&hellip;" &gt; .env</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            <li class="c"># start it</li>
+            <li><code>docker compose up -d</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            <li class="c"># give your agent the gv command line and its skills</li>
+            <li><code>claude plugin marketplace add atomgraph/graphverse</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            <li><code>claude plugin install graphverse@graphverse</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            <li class="c"># then ask it in plain words</li>
+            <li><code>&gt; Connect orders.csv and copy it into Operations</code></li>
+          </ol>
+          <div class="term-foot">Or open <code>https://localhost:4443</code> and press Connect data. The commands your agent runs are shown below.</div>
+        </div>
+        <div class="ctas"><a class="btn btn-ghost" href="#contact/evaluation">Get a hand with the install</a></div>
+
+      </article>
+    </div>
+  </div></section>
+
+  <section class="rule-top"><div class="wrap qwrap">
+    <div class="eyebrow" style="padding-top:8px">What you need</div>
+    <div class="needs">
+      <div><b>A server you control</b><span>A Linux machine or VM that can run Docker, on your network or in your cloud account. Your data is stored on it.</span></div>
+      <div><b>A key for the drafting model</b><span>Graphverse drafts with Anthropic&rsquo;s Claude by default, using your own API key. Drafting sends samples of your data to that provider.</span></div>
+      <div><b>Read access to your systems</b><span>An API key, a service account or a read-only database login for each system in scope. Graphverse stores each under a name and never writes back.</span></div>
+      <div><b>One question</b><span>Something your team asks today that needs two systems to answer. We use it to choose which systems to connect first.</span></div>
+    </div>
+  </div></section>
+
+  <section class="rule-top"><div class="wrap qwrap">
+    <div class="eyebrow" style="padding-top:8px">Your first source</div>
+    <div>
+      <h2 style="font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.12;max-width:24ch">From a file to an answer.</h2>
+      <p style="color:var(--ink-2);max-width:var(--measure);margin:14px 0 28px">Ask your agent, or press Connect data. Both make the same source, mapping and runs, and the same approval stands between a draft and the copy. Whichever way you start, you can carry on from the other.</p>
+      <div class="paths">
+        <article class="path path-main">
+          <div class="eyebrow">With your agent</div>
+          <h2>From Claude Code, with gv</h2>
+          <p>The Graphverse plugin gives your agent the <code>gv</code> command line and the skills that use it. The agent connects the file, drafts the mapping and tries it on your data. Approving stays with you, or with an approval rule you set.</p>
+          <div class="term" aria-label="Agent commands">
+            <div class="term-bar"><span>Claude Code</span><span>the gv command line</span></div>
+            <ol class="term-lines">
+              <li class="c"># you ask in plain words</li>
+              <li><code>&gt; Connect orders.csv and copy it into Operations</code></li>
+              <li class="c"># the agent connects the file and drafts the mapping</li>
+              <li><code>gv source add --file orders.csv --title "Orders"</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+              <li class="c"># it tries the draft on the real data, loading nothing</li>
+              <li><code>gv run wait "$(gv run start --dry "$SOURCE")"</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+              <li class="c"># what waits for a person</li>
+              <li><code>gv inbox</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+              <li class="c"># you approve the version you reviewed, then it copies</li>
+              <li><code>gv approve "$MAPPING"</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+              <li><code>gv run wait "$(gv run start "$SOURCE")"</code><button type="button" class="cp" aria-label="Copy">Copy</button></li>
+            </ol>
+            <div class="term-foot">Each command prints the addresses the next one takes, and its exit code says how a run ended. <code>gv --help</code> lists the rest.</div>
+          </div>
+        </article>
+        <article class="path">
+          <div class="eyebrow">In the browser</div>
+          <h2>Press Connect data</h2>
+          <p>In one of our test runs, in November 2026, a CSV file of 20 orders went from connected to copied in two minutes, with both boxes of step 2 ticked. The model chose the data model itself: orders, customers, order lines and products.</p>
+          <ol class="gs-steps">
+            <li><b>Choose &ldquo;A file&rdquo;</b><span>Upload the CSV, or give its address.</span></li>
+            <li><b>Tick &ldquo;Set it up for me&rdquo;</b><span>And &ldquo;Load it without my review when every check passes&rdquo;, if you want no stops.</span></li>
+            <li><b>Watch it flow</b><span>Drafting, Checking, Copying, Set up. The front page draws the new line.</span></li>
+            <li><b>Ask about it</b><span>&ldquo;Which customers have an open order with an office chair?&rdquo;</span></li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="rule-top"><div class="wrap qwrap">
+    <div class="eyebrow" id="faq" style="padding-top:8px;scroll-margin-top:84px">Questions before you start</div>
+    <div class="faq">
+      <div><b>Does it change anything in our systems?</b><span>No. It reads them with the access you give it. Copies go into Graphverse on your server.</span></div>
+      <div><b>What if a system may not be copied?</b><span>Connect it live. It is read where it is when someone asks, and it is not copied into Graphverse.</span></div>
+      <div><b>Who sees the data?</b><span>The people you let into each dataspace. HR records can sit in a dataspace of their own.</span></div>
+      <div><b>What does the free evaluation allow?</b><span>Graphverse is proprietary software. Anyone may pull the images and run them for 30 days in their own organisation, on their own data, with every feature. After that it needs a licence file, which comes with a subscription. Subscribers can get access to the source code under their agreement.</span></div>
+      <div><b>Can someone else install or run it for us?</b><span>Your own staff can. A consultancy or a hosting provider installing or operating Graphverse for another organisation needs a partner agreement with AtomGraph.</span></div>
+      <div><b>What if we stop?</b><span>Your data and its data models are already in W3C standards, with identifiers on your own domain. Other tools can read them as they are.</span></div>
+      <div><b>What is sent to the model provider?</b><span>When drafting, samples of the source: a file&rsquo;s records, the first 50 records of an API, up to 50 rows per query of a database. When answering, the question and up to 60 rows of the result. Fields are not filtered out first. Graphverse uses Anthropic&rsquo;s Claude by default, or OpenAI, with your own key and under that provider&rsquo;s terms.</span></div>
+      <div><b>Does a live source leave anything behind?</b><span>No copy of its records. The rows a draft or a question reads go to the model provider, and a run&rsquo;s log keeps what its tools printed.</span></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<div class="page" id="page-contact" data-page="contact" hidden>
+  <div class="ind-hero"><div class="wrap">
+    <div class="crumb"><a href="#home">Graphverse</a><span>/</span><a href="#get-started">Get started</a><span>/</span><span>Contact</span></div>
+    <h1>Tell us the question.</h1>
+    <p class="lede">Pick one your team asks today and cannot answer from one system. We&rsquo;ll reply by email and set up a call with the people who build Graphverse.</p>
+  </div></div>
+
+  <section class="rule-top" style="padding-top:48px"><div class="wrap contact-grid">
+    <form class="cform" id="contact-form" novalidate>
+      <fieldset>
+        <legend>What would you like?</legend>
+        <div class="topics">
+          <label><input type="radio" name="topic" value="pilot" checked><b>A pilot</b><small>We set it up with you, at a fixed price.</small></label>
+          <label><input type="radio" name="topic" value="evaluation"><b>Help with an install</b><small>You run it yourself and want a hand.</small></label>
+          <label><input type="radio" name="topic" value="source"><b>The source code</b><small>For subscribers: we send it under your licence agreement.</small></label>
+          <label><input type="radio" name="topic" value="partner"><b>A partnership</b><small>You build AI agents or applications for other organisations.</small></label>
+          <label><input type="radio" name="topic" value="other"><b>Something else</b><small>A question, or the press.</small></label>
+        </div>
+      </fieldset>
+      <div class="row2">
+        <label><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
+        <label><span>Work email</span><input type="email" name="email" autocomplete="email" required></label>
+      </div>
+      <div class="row2">
+        <label><span>Company</span><input type="text" name="company" autocomplete="organization"></label>
+        <label><span>Industry <span class="opt">(optional)</span></span>
+          <select name="industry">
+            <option value="">Choose one</option>
+            <option value="manufacturing">Manufacturing and product data</option>
+            <option value="support">Customer support and service</option>
+            <option value="hr">HR and workforce</option>
+            <option value="public-sector">Public sector and registers</option>
+            <option value="other">Something else</option>
+          </select>
+        </label>
+      </div>
+      <label><span>The question you want answered</span>
+        <textarea name="question" placeholder="Which customers have an open issue and emailed us in the last month?"></textarea>
+        <span class="hint">One is enough. We use it to choose which systems to connect first.</span>
+      </label>
+      <label><span>The systems that hold the data <span class="opt">(optional)</span></span>
+        <input type="text" name="systems" placeholder="Jira, Gmail, an orders export from the ERP">
+      </label>
+      <div class="send">
+        <button class="btn btn-primary" type="submit">Send</button>
+        <p>We use what you write here to reply to you, and for nothing else.</p>
+      </div>
+      <div class="sent" id="contact-sent" role="status" hidden>This preview isn&rsquo;t connected to a mailbox yet, so nothing was sent.</div>
+    </form>
+
+    <aside class="contact-side">
+      <div><h3>What happens next</h3><p>We reply by email. On a short call we look at the question, the systems it needs and the server Graphverse would run on. For a pilot, we then send the scope and a fixed price.</p></div>
+      <div><h3>What we won&rsquo;t ask for yet</h3><p>Data, credentials or access to your systems. Those come later, on your server, when you decide to go ahead.</p></div>
+      <div><h3>Who builds it</h3><p>Graphverse is made by AtomGraph, the company behind LinkedDataHub.</p></div>
+    </aside>
+  </div></section>
+</div>
+
+<div class="page" id="page-uc" data-page="uc" hidden>
+  <div id="uc-root"></div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#home" style="display:inline-flex;margin:0 0 10px">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 5.5c9 0 10.5 8.5 18 8.5"/><path d="M3 14h18"/><path d="M3 22.5c9 0 10.5-8.5 18-8.5"/></g><circle cx="22.5" cy="14" r="3.6" fill="var(--hub)"/></svg>
+        Graphverse
+      </a>
+      <p style="max-width:34rem">Connects your company&rsquo;s systems through federated dataspaces, drafts their mappings, keeps the copies current, and answers with its sources. By AtomGraph.</p>
+    </div>
+    <div>
+      <b>Use cases</b>
+      <a href="#support">Customer support and service</a>
+      <a href="#hr">HR and workforce</a>
+      <a href="#manufacturing">Manufacturing and product data</a>
+      <a href="#public-sector">Public sector and registers</a>
+    </div>
+    <div>
+      <b>Start</b>
+      <a href="#how-it-works">How it works</a>
+      <a href="#get-started">Get started</a>
+      <a href="#pilot">The pilot</a>
+    </div>
+    <div>
+      <b>Company</b>
+      <a href="https://atomgraph.com/" target="_blank" rel="noopener">AtomGraph</a>
+      <a href="https://linkeddatahub.com/" target="_blank" rel="noopener">LinkedDataHub</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /* ---------- icons drawn in tiles ---------- */
+  const icon = {
+    api: (x, y, c) => `<g class="${c}" transform="translate(${x},${y})" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h10M3 8h10M3 11h6" /></g>`,
+    db: (x, y, c) => `<g class="${c}" transform="translate(${x},${y})" fill="none" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>`,
+    file: (x, y, c) => `<g class="${c}" transform="translate(${x},${y})" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3M6.5 9h4M6.5 11.5h4"/></g>`,
+    hub: (x, y, c) => `<g class="${c}" transform="translate(${x},${y})" stroke-width="1.5"><circle cx="8" cy="8" r="2.4"/><circle cx="3" cy="3.5" r="1.4" fill="none"/><circle cx="13" cy="3.5" r="1.4" fill="none"/><circle cx="3" cy="12.5" r="1.4" fill="none"/><circle cx="13" cy="12.5" r="1.4" fill="none"/><path d="M4.1 4.5L6.4 6.6M11.9 4.5L9.6 6.6M4.1 11.5l2.3-2.1M11.9 11.5L9.6 9.4" fill="none"/></g>`,
+    svc: (x, y, c) => `<g class="${c}" transform="translate(${x},${y})" fill="none" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/><path d="M6 8h4M8 6v4" stroke-linecap="round"/></g>`
+  };
+  const tileCls = k => ({ api: 'tile-api', db: 'tile-db', file: 'tile-file', hub: 'tile-hub', svc: 'tile-api' }[k]);
+  const tile = (k, x, y, s = 28) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="6" class="${tileCls(k)}"/>${icon[k](x + (s - 16) / 2, y + (s - 16) / 2, tileCls(k) + '-i')}`;
+  const tag = (x, y, text, tone, anchor = 'start') => {
+    const w = Math.round(text.length * 6.3 + 16);
+    const rx = anchor === 'end' ? x - w : x;
+    return `<rect x="${rx}" y="${y}" width="${w}" height="20" rx="10" class="tag-${tone}"/><text x="${rx + w / 2}" y="${y + 14}" font-size="11.5" text-anchor="middle" class="tag-${tone}-t">${esc(text)}</text>`;
+  };
+  const check = (x, y, on = true) => on
+    ? `<rect x="${x}" y="${y}" width="14" height="14" rx="3.5" class="chk"/><path d="M${x + 3.4} ${y + 7.2}l2.4 2.4 4.8-5" fill="none" stroke="var(--hub-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<rect x="${x + .5}" y="${y + .5}" width="13" height="13" rx="3" class="chk-off"/>`;
+  const okMark = (x, y) => `<circle cx="${x}" cy="${y}" r="7" class="tag-ok"/><path d="M${x - 3.2} ${y}l2.1 2.1 4.2-4.3" fill="none" class="ok-s" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const btn = (x, y, w, text, primary) => primary
+    ? `<rect x="${x}" y="${y}" width="${w}" height="28" rx="6" class="accent"/><text x="${x + w / 2}" y="${y + 18.5}" font-size="12.5" font-weight="600" text-anchor="middle" class="accent-t">${esc(text)}</text>`
+    : `<rect x="${x + .5}" y="${y + .5}" width="${w - 1}" height="27" rx="6" class="field"/><text x="${x + w / 2}" y="${y + 18.5}" font-size="12.5" font-weight="500" text-anchor="middle">${esc(text)}</text>`;
+  const svg = (w, h, body, label) => `<svg class="ui" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><rect width="${w}" height="${h}" class="bg"/>${body}</svg>`;
+  const S = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2; return `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; };
+  const appBar = (w, title) => `<rect x="0" y="0" width="${w}" height="40" class="bar"/>
+    <g transform="translate(14,9)"><g fill="none" stroke="var(--ink)" stroke-width="1.9" stroke-linecap="round" transform="scale(.78)"><path d="M3 5.5c9 0 10.5 8.5 18 8.5"/><path d="M3 14h18"/><path d="M3 22.5c9 0 10.5-8.5 18-8.5"/></g><circle cx="17.6" cy="10.9" r="2.8" class="accent"/></g>
+    <text x="42" y="25" font-size="13" font-weight="650" style="font-family:var(--f-display)">${esc(title)}</text>`;
+
+  /* ---------- generic flow map: systems -> areas -> hub ---------- */
+  function hubMap(opt) {
+    const { systems, areas, hubLabel = 'One model', hubSub = 'asked by people and agents', label } = opt;
+    const W = 640, rowH = 54, top = 14, sysW = 220, aX = 318, aW = 130, hubX = 554;
+    const H = top * 2 + systems.length * rowH;
+    const rowY = i => top + i * rowH + rowH / 2;
+    // area center = mean of its systems' rows
+    const areaY = {};
+    areas.forEach(a => { const rows = systems.map((s, i) => s.area === a ? rowY(i) : null).filter(v => v !== null); areaY[a] = rows.reduce((p, c) => p + c, 0) / rows.length; });
+    const cy = H / 2;
+    let edges = '', hi = '', nodes = '';
+    systems.forEach((s, i) => {
+      const y = rowY(i), ay = areaY[s.area];
+      const peers = systems.filter(t => t.area === s.area);
+      const k = peers.indexOf(s), spread = Math.min(8, 20 / Math.max(1, peers.length));
+      const ayy = ay + (k - (peers.length - 1) / 2) * spread;
+      const d = S(sysW, y, aX, ayy);
+      edges += `<path d="${d}" class="${s.hi ? 'edge-hi' : s.live ? 'edge-live' : 'edge-mute'}"/>`;
+      if (s.hi) hi += `<path d="${d}" class="edge-hi-run"/>`;
+    });
+    areas.forEach((a, j) => {
+      const ay = areaY[a];
+      const off = (j - (areas.length - 1) / 2) * 7;
+      const isHi = systems.some(s => s.area === a && s.hi);
+      const d = S(aX + aW, ay, hubX - 26, cy + off);
+      edges += `<path d="${d}" class="${isHi ? 'edge-hi' : 'edge-mute'}"/>`;
+      if (isHi) hi += `<path d="${d}" class="edge-hi-run"/>`;
+    });
+    systems.forEach((s, i) => {
+      const y = rowY(i);
+      nodes += `<rect x="0.5" y="${y - 20}" width="${sysW - 1}" height="40" rx="9" class="card"/>${tile(s.kind, 8, y - 14, 28)}
+        <text x="46" y="${y - 2}" font-size="14" font-weight="500">${esc(s.name)}</text><text x="46" y="${y + 13}" font-size="11.5" class="m t3">${esc(s.meta)}</text>`;
+    });
+    areas.forEach(a => {
+      const ay = areaY[a];
+      nodes += `<rect x="${aX}" y="${ay - 17}" width="${aW}" height="34" rx="17" class="card"/>
+        <circle cx="${aX + 17}" cy="${ay}" r="4" class="${systems.some(s => s.area === a && s.hi) ? 'accent' : 'tile-hub-i'}"/>
+        <text x="${aX + 29}" y="${ay + 4.5}" font-size="13.5" font-weight="600">${esc(a)}</text>`;
+    });
+    nodes += `<circle cx="${hubX}" cy="${cy}" r="40" class="hubring"/><circle cx="${hubX}" cy="${cy}" r="26" class="hubnode"/>
+      <g transform="translate(${hubX - 9},${cy - 9})" fill="none" stroke="var(--hub-ink)" stroke-width="1.9" stroke-linecap="round"><path d="M1 3c5 0 6 6 10.5 6M1 9h10.5M1 15c5 0 6-6 10.5-6"/></g><circle cx="${hubX + 5}" cy="${cy}" r="2.6" fill="var(--hub-ink)"/>
+      <text x="${hubX}" y="${cy + 58}" text-anchor="middle" font-size="13.5" font-weight="600">${esc(hubLabel)}</text>
+      <text x="${hubX}" y="${cy + 73}" text-anchor="middle" font-size="11.5" class="t3">${esc(hubSub)}</text>`;
+    const HH = Math.max(H, cy + 82);
+    return `<svg class="ui" viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(label)}">${edges}${hi}${nodes}</svg>`;
+  }
+
+  document.getElementById('hero-map').innerHTML = hubMap({
+    label: 'Six systems flow into four dataspaces, each with its own ontology, asked together. The three systems that answer the example question are highlighted.',
+    systems: [
+      { name: 'Customer API', meta: 'API · copied', kind: 'api', area: 'Customers', hi: true },
+      { name: 'Jira', meta: 'Service · copied', kind: 'svc', area: 'Service', hi: true },
+      { name: 'Gmail, support inbox', meta: 'Service · copied', kind: 'svc', area: 'Service', hi: true },
+      { name: 'Workday', meta: 'Service · copied', kind: 'svc', area: 'People' },
+      { name: 'ERP database', meta: 'Database · live', kind: 'db', area: 'Operations', live: true },
+      { name: 'Supplier prices', meta: 'File · CSV', kind: 'file', area: 'Operations' }
+    ],
+    areas: ['Customers', 'Service', 'People', 'Operations'],
+    hubLabel: 'Your company', hubSub: 'all its dataspaces'
+  });
+
+  /* ---------- N x M figures ---------- */
+  if (document.getElementById('nm-tangle')) (function () {
+    const W = 460, H = 250, tools = ['Assistant', 'Agent', 'Dashboard', 'Report'], sys = ['CRM', 'Tickets', 'Email', 'HR', 'ERP', 'Files'];
+    const tx = 70, sx = 390, ty = i => 40 + i * 57, sy = i => 22 + i * 41;
+    let a = '', b = '';
+    tools.forEach((t, i) => sys.forEach((s, j) => { a += `<path d="${S(tx + 40, ty(i), sx - 40, sy(j))}" class="edge-mute" style="stroke-width:1.2"/>`; }));
+    const lbl = (x, y, t, anchor) => `<rect x="${anchor === 'end' ? x - 76 : x}" y="${y - 13}" width="76" height="26" rx="6" class="card"/><text x="${anchor === 'end' ? x - 38 : x + 38}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="500">${t}</text>`;
+    let la = '';
+    tools.forEach((t, i) => la += lbl(tx - 36, ty(i), t));
+    sys.forEach((s, j) => la += lbl(sx + 36, sy(j), s, 'end'));
+    document.getElementById('nm-tangle').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="Four tools each wired to six systems: twenty-four connections."><g>${a}</g>${la}</svg>`;
+    const hx = 230, hy = 125;
+    tools.forEach((t, i) => b += `<path d="${S(tx + 40, ty(i), hx - 22, hy + (i - 1.5) * 5)}" class="edge-hi" style="stroke-width:1.8"/>`);
+    sys.forEach((s, j) => b += `<path d="${S(hx + 22, hy + (j - 2.5) * 4, sx - 40, sy(j))}" class="edge-hi" style="stroke-width:1.8"/>`);
+    const hub = `<circle cx="${hx}" cy="${hy}" r="30" class="hubring"/><circle cx="${hx}" cy="${hy}" r="20" class="hubnode"/><circle cx="${hx}" cy="${hy}" r="4" fill="var(--hub-ink)"/>`;
+    document.getElementById('nm-hub').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="Four tools and six systems each connected once to shared dataspaces: ten connections.">${b}${hub}${la}</svg>`;
+  })();
+
+  /* ---------- screen: Connect data ---------- */
+  (function () {
+    const W = 600, H = 430;
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" class="bg"/>`;
+    s += `<rect x="24" y="20" width="552" height="392" rx="12" class="card" style="filter:drop-shadow(0 6px 18px rgba(15,20,30,.12))"/>`;
+    s += `<text x="48" y="54" font-size="17" font-weight="650" style="font-family:var(--f-display)">Where is your data?</text>
+      <text x="552" y="52" font-size="16" text-anchor="end" class="t3">&#215;</text>
+      <text x="48" y="76" font-size="12" class="t2">Pick where it lives. Graphverse brings it into a dataspace, drafts the mapping</text>
+      <text x="48" y="92" font-size="12" class="t2">with you, and keeps it current.</text>`;
+    const ch = [
+      ['file', 'A file', 'CSV, JSON, XML or map files, or an archive', false],
+      ['api', 'An API', 'Described by an OpenAPI document', true],
+      ['db', 'A database or data lake', 'Queried live, or copied in on a schedule', false],
+      ['svc', 'A service you already use', 'Google Workspace, Jira or GitHub', false]
+    ];
+    ch.forEach((c, i) => {
+      const x = 48 + (i % 2) * 256, y = 110 + Math.floor(i / 2) * 64;
+      s += `<rect x="${x}" y="${y}" width="248" height="52" rx="9" class="${c[3] ? 'card-sel' : 'card'}"/>${tile(c[0], x + 10, y + 12, 28)}
+        <text x="${x + 46}" y="${y + 23}" font-size="12.5" font-weight="600">${c[1]}</text>
+        <text x="${x + 46}" y="${y + 39}" font-size="9.8" class="t2">${c[2]}</text>`;
+    });
+    // stepper
+    const st = ['Access', 'Details', 'Check and connect'];
+    s += `<line x1="48" y1="252" x2="552" y2="252" class="hair2"/>`;
+    st.forEach((t, i) => {
+      const x = 48 + i * 150;
+      s += `<circle cx="${x + 9}" cy="272" r="9" class="${i === 1 ? 'accent' : i === 0 ? 'tag-ok' : 'soft'}"/>
+        ${i === 0 ? `<path d="M${x + 5} 272l2.6 2.6 4.6-4.7" fill="none" class="ok-s" stroke-width="1.7" stroke-linecap="round"/>` : `<text x="${x + 9}" y="276" font-size="10.5" font-weight="600" text-anchor="middle" class="${i === 1 ? 'accent-t' : 't3'}">${i + 1}</text>`}
+        <text x="${x + 24}" y="276" font-size="12" font-weight="${i === 1 ? 600 : 500}" class="${i === 2 ? 't3' : ''}">${t}</text>`;
+    });
+    s += `<text x="48" y="308" font-size="11.5" font-weight="600" class="t2">After connecting</text>`;
+    const opts = [['Set it up for me: draft what it needs, try it out and copy it', true], ['Load it without my review when every check passes', false], ['Let it read the real API while drafting, with the credential named above', true]];
+    opts.forEach((o, i) => { const y = 318 + i * 22; s += check(48, y, o[1]) + `<text x="70" y="${y + 11}" font-size="11.5">${o[0]}</text>`; });
+    s += `<text x="48" y="400" font-size="11" class="t3">Nothing runs until you connect.</text>`;
+    s += btn(392, 382, 72, 'Back', false) + btn(472, 382, 80, 'Next', true);
+    document.getElementById('scr-connect').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="The Connect data dialog: Where is your data? Four choices, with Set it up for me ticked.">${s}</svg>`;
+  })();
+
+  /* ---------- screen: Setting up ---------- */
+  (function () {
+    const W = 600, H = 430;
+    let s = `<rect width="${W}" height="${H}" class="bg"/>` + appBar(W, 'Graphverse');
+    s += `<rect x="24" y="58" width="552" height="354" rx="12" class="card"/>`;
+    s += tile('api', 44, 78, 30) + `<text x="86" y="92" font-size="16" font-weight="650" style="font-family:var(--f-display)">Customer API</text><text x="86" y="107" font-size="10.5" class="m t3">API source</text>`;
+    s += btn(470, 80, 86, 'Run now', true);
+    // setting up strip
+    s += `<rect x="44" y="124" width="512" height="104" rx="9" class="soft"/>
+      <g transform="translate(58,138)" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M21 4v5h-5"/></g>
+      <text x="88" y="153" font-size="13" font-weight="600">Setting up</text>`;
+    const steps = [['Drafting', 'ok'], ['Checking', 'ok'], ['Waiting for review', 'wait'], ['Copying', 'plain'], ['Set up', 'plain']];
+    let x = 60;
+    steps.forEach((p, i) => {
+      const w = Math.round(p[0].length * 6.3 + 16);
+      s += tag(x, 170, p[0], p[1]);
+      x += w;
+      if (i < steps.length - 1) { s += `<path d="M${x + 5} 180h12" class="hair" style="stroke:var(--ink-3)"/><path d="M${x + 13} 177l4 3-4 3" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/>`; x += 22; }
+    });
+    s += `<text x="60" y="214" font-size="11.5" class="t2">Approving the mapping. Nothing is copied until it is approved.</text>`;
+    s += btn(474, 136, 68, 'Pause', false);
+    // data goes to
+    s += `<text x="44" y="256" font-size="11.5" font-weight="600" class="t2">Data goes to</text>
+      <rect x="140" y="242" width="108" height="22" rx="11" class="card"/><circle cx="154" cy="253" r="3.5" class="tile-hub-i"/><text x="164" y="257" font-size="11.5" font-weight="600">Customers</text>`;
+    // dry run
+    s += `<line x1="44" y1="284" x2="556" y2="284" class="hair2"/>
+      <text x="44" y="308" font-size="12.5" font-weight="600">Dry run</text><text x="556" y="308" font-size="10.5" text-anchor="end" class="m t3">14 Dec 2026 06:00</text>`;
+    const rs = ['Fetch', 'Convert', 'Make documents', 'Check', 'Load'];
+    rs.forEach((r, i) => {
+      const xx = 44 + i * 103;
+      s += `<rect x="${xx}" y="320" width="98" height="64" rx="8" class="card"/>`;
+      if (i < 4) s += okMark(xx + 18, 336); else s += `<circle cx="${xx + 18}" cy="336" r="7" class="soft"/><path d="M${xx + 14} 336h8" stroke="var(--ink-3)" stroke-width="1.5"/>`;
+      s += `<text x="${xx + 11}" y="360" font-size="11" font-weight="600">${r}</text>
+        <text x="${xx + 11}" y="375" font-size="9.5" class="m t3">${['812 rows', '812 records', '812 made', '0 problems', 'skipped'][i]}</text>`;
+    });
+    s += `<text x="44" y="400" font-size="10.5" class="t3">Written by a drafting model &#183; mapping version 3 &#183; checks version 3</text>`;
+    document.getElementById('scr-setup').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="A source page: Customer API is setting itself up and waits for review after a dry run with no problems.">${s}</svg>`;
+  })();
+
+  /* ---------- screen: Decisions ---------- */
+  (function () {
+    const W = 600, H = 430;
+    let s = `<rect width="${W}" height="${H}" class="bg"/>` + appBar(W, 'Graphverse');
+    s += `<g transform="translate(522,12)"><rect width="18" height="16" rx="3" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><path d="M0 9h5l1.5 2.5h5L13 9h5" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/></g><circle cx="541" cy="12" r="4" class="wait-f"/>`;
+    s += `<text x="24" y="76" font-size="20" font-weight="650" style="font-family:var(--f-display)">Decisions</text>`;
+    s += `<text x="24" y="104" font-size="11" class="eyebrow-t t3 m" letter-spacing=".06em">WAITING FOR YOU</text>`;
+    // card 1
+    s += `<rect x="24" y="114" width="552" height="168" rx="10" class="card"/>`;
+    s += `<text x="44" y="142" font-size="14" font-weight="600">Customers mapping</text>` + tag(556, 128, 'Waiting for review', 'wait', 'end');
+    const kv = [['Source', 'Customer API'], ['Written by', 'a drafting model, 14 Dec 05:58'], ['Dry run', '812 records made, every check passes'], ['Data goes to', 'Customers']];
+    kv.forEach((r, i) => { const y = 166 + i * 20; s += `<text x="44" y="${y}" font-size="11.5" class="t3">${r[0]}</text><text x="150" y="${y}" font-size="11.5">${r[1]}</text>`; });
+    s += btn(44, 240, 84, 'Approve', true) + btn(136, 240, 106, 'Back to draft', false);
+    s += check(262, 247, false) + `<text x="284" y="258" font-size="11.5" class="t2">Approve decisions like this automatically</text>`;
+    // decided
+    s += `<text x="24" y="314" font-size="11" class="t3 m" letter-spacing=".06em">DECIDED</text>`;
+    const dec = [['Jira mapping', 'Approved automatically for Lena Park', 'ok', 'Approved'], ['Gmail mapping', 'Approved by Lena Park', 'ok', 'Approved']];
+    dec.forEach((d, i) => {
+      const y = 324 + i * 42;
+      s += `<rect x="24" y="${y}" width="552" height="34" rx="8" class="card"/><text x="44" y="${y + 21.5}" font-size="12.5" font-weight="600">${d[0]}</text><text x="170" y="${y + 21.5}" font-size="11.5" class="t2">${d[1]}</text>` + tag(564, y + 7, d[3], d[2], 'end');
+    });
+    document.getElementById('scr-decisions').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="The decisions inbox: Customers mapping waits for review with Approve and Back to draft. Two mappings are already approved, one automatically.">${s}</svg>`;
+  })();
+
+  /* ---------- screen: Assistant ---------- */
+  (function () {
+    const W = 600, H = 430;
+    let s = `<rect width="${W}" height="${H}" class="bg"/>`;
+    s += `<rect x="24" y="20" width="552" height="392" rx="12" class="card"/>`;
+    s += `<g transform="translate(44,38)" fill="none" stroke="var(--ink-2)" stroke-width="1.5"><rect x="0" y="0" width="16" height="13" rx="3"/><path d="M4 16l2-3"/></g><text x="68" y="50" font-size="13" font-weight="600">Assistant</text>`;
+    s += `<line x1="24" y1="66" x2="576" y2="66" class="hair2"/>`;
+    s += `<rect x="186" y="80" width="370" height="40" rx="12" class="bubble"/><text x="200" y="98" font-size="12">Which customers have an open issue and emailed us</text><text x="200" y="113" font-size="12">since 9 November?</text>`;
+    s += `<text x="44" y="146" font-size="11.5" class="t2">&#9656; 12 steps &#183; read Customer API, Jira and Gmail</text>`;
+    s += `<text x="44" y="172" font-size="12.5">Two customers have an open issue and emailed since 9 November.</text>`;
+    // table
+    s += `<rect x="44" y="186" width="512" height="100" rx="8" class="card"/>`;
+    const cols = [60, 220, 360];
+    ['CUSTOMER', 'OPEN ISSUE', 'LAST EMAIL'].forEach((c, i) => s += `<text x="${cols[i]}" y="206" font-size="10.5" class="m t3" letter-spacing=".05em">${c}</text>`);
+    s += `<line x1="44" y1="216" x2="556" y2="216" class="hair"/>`;
+    const rows = [['Acme A/S', 'SUP-9', '12 Nov 2026'], ['Nordlys ApS', 'SUP-14', '18 Nov 2026']];
+    rows.forEach((r, i) => { const y = 240 + i * 30; s += `<text x="60" y="${y}" font-size="12.5" font-weight="500" style="fill:var(--hub)">${r[0]}</text><text x="220" y="${y}" font-size="12" class="m">${r[1]}</text><text x="360" y="${y}" font-size="12.5">${r[2]}</text>`; if (!i) s += `<line x1="44" y1="${y + 12}" x2="556" y2="${y + 12}" class="hair2"/>`; });
+    s += okMark(52, 308) + `<text x="66" y="312" font-size="11.5" class="t2">Every date in this answer was found in the query&#8217;s result.</text>`;
+    s += `<text x="556" y="312" font-size="11.5" text-anchor="end" style="fill:var(--hub)">Show the query</text>`;
+    s += check(44, 334, true) + `<text x="66" y="345" font-size="11" class="t2">Execute by default</text>` + check(180, 334, false) + `<text x="202" y="345" font-size="11" class="t2">Retry on empty result</text>`;
+    s += `<rect x="44" y="360" width="470" height="36" rx="8" class="field"/><text x="58" y="383" font-size="12" class="t3">Ask about this data, or tell me what to change&#8230;</text>`;
+    s += `<rect x="522" y="360" width="34" height="36" rx="8" class="accent"/><path d="M533 378h12M540 372l6 6-6 6" fill="none" stroke="var(--hub-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    document.getElementById('scr-assistant').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="The assistant answers the question with a table of two customers, the steps it took, and a note that every date was found in the query's result.">${s}</svg>`;
+  })();
+
+  /* ---------- screen: the front-page map ---------- */
+  (function () {
+    const W = 980, H = 600;
+    let s = `<rect width="${W}" height="${H}" class="bg"/>` + appBar(W, 'Graphverse');
+    s += `<rect x="290" y="9" width="300" height="22" rx="6" class="field"/><text x="302" y="24" font-size="11" class="t3">Search sources, mappings, runs&#8230;</text>`;
+    s += btn(820, 6, 108, 'Connect data', true);
+    s += `<g transform="translate(940,12)"><rect width="18" height="16" rx="3" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><path d="M0 9h5l1.5 2.5h5L13 9h5" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/></g><circle cx="959" cy="12" r="4" class="wait-f"/>`;
+    s += `<rect x="20" y="56" width="940" height="526" rx="12" class="card"/>`;
+    s += `<text x="40" y="86" font-size="15" font-weight="650" style="font-family:var(--f-display)">How your data flows</text>`;
+    s += `<g transform="translate(922,72)" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-linecap="round"><path d="M9 1h6v6M15 1l-6 6M7 15H1V9M1 15l6-6"/></g>`;
+    const sum = [['Sources', '4'], ['Dataspaces', '3'], ['Running', '1'], ['Waiting for review', '1']];
+    let sx = 40;
+    sum.forEach(([k, v]) => { s += `<text x="${sx}" y="112" font-size="12" class="t2">${k} <tspan font-weight="700" style="fill:var(--ink)">${v}</tspan></text>`; sx += k.length * 6.6 + 34; });
+    const cx = { s: 40, m: 404, d: 690 }, cw = { s: 300, m: 222, d: 250 };
+    [['SOURCES', 'where the data is', cx.s], ['MAPPINGS', 'how it is reshaped', cx.m], ['DATASPACES', 'where people read it', cx.d]].forEach(([a, b, x]) => {
+      s += `<text x="${x}" y="146" font-size="10.5" class="m t3" letter-spacing=".07em">${a}</text><text x="${x + a.length * 7.4 + 8}" y="146" font-size="11" class="t3">${b}</text>`;
+    });
+    const rows = [
+      { n: 'Customer API', k: 'api', meta: 'API · 14 Dec 06:00', st: ['Copied', 'plain'], m: 'Customers mapping', mm: 'Approved 12 Dec', ms: ['Approved', 'ok'], e: 'copied', d: 0 },
+      { n: 'Jira', k: 'api', meta: 'API · 14 Dec 06:02', st: ['Running', 'info'], m: 'Jira mapping', mm: 'Approved 12 Dec', ms: ['Approved', 'ok'], e: 'running', d: 1, sel: true },
+      { n: 'Gmail, support inbox', k: 'api', meta: 'API · 14 Dec 06:01', st: ['Copied', 'plain'], m: 'Gmail mapping', mm: 'Approved 13 Dec', ms: ['Approved', 'ok'], e: 'copied', d: 1 },
+      { n: 'Orders export', k: 'file', meta: 'File · 13 Dec 18:30', st: ['Waiting for review', 'wait'], m: 'Orders mapping', mm: '', ms: ['Draft', 'wait'], e: 'pending', d: 2 }
+    ];
+    const ds = [{ n: 'Customers', meta: '1 source', rows: [0] }, { n: 'Service', meta: '2 sources', rows: [1, 2] }, { n: 'Operations', meta: '1 source · not made yet', rows: [3], dash: true }];
+    const ry = i => 162 + i * 72, rh = 56;
+    // edges
+    rows.forEach((r, i) => {
+      const y = ry(i) + rh / 2, d = ds[r.d], dy = (ry(d.rows[0]) + ry(d.rows[d.rows.length - 1]) + rh) / 2;
+      const k = d.rows.indexOf(i), off = (k - (d.rows.length - 1) / 2) * 12;
+      const path = `M${cx.s + cw.s} ${y}H${cx.m} M${cx.m + cw.m} ${y}C${(cx.m + cw.m + cx.d) / 2} ${y} ${(cx.m + cw.m + cx.d) / 2} ${dy + off} ${cx.d} ${dy + off}`;
+      if (r.e === 'copied') s += `<path d="${path}" class="edge"/>`;
+      if (r.e === 'pending') s += `<path d="${path}" class="edge-pend"/>`;
+      if (r.e === 'running') s += `<path d="${path}" class="edge-band"/><path d="${path}" class="edge-run"/>`;
+    });
+    rows.forEach((r, i) => {
+      const y = ry(i);
+      s += `<rect x="${cx.s}" y="${y}" width="${cw.s}" height="${rh}" rx="10" class="${r.sel ? 'card-sel' : 'card'}"/>${tile(r.k, cx.s + 12, y + 10, 36)}
+        <text x="${cx.s + 58}" y="${y + 25}" font-size="13" font-weight="500">${r.n}</text><text x="${cx.s + 58}" y="${y + 43}" font-size="10.5" class="m t3">${r.meta}</text>` + tag(cx.s + cw.s - 12, y + 10, r.st[0], r.st[1], 'end');
+      s += `<rect x="${cx.m}" y="${y}" width="${cw.m}" height="${rh}" rx="10" class="card"/><text x="${cx.m + 14}" y="${y + (r.mm ? 25 : 32)}" font-size="13" font-weight="500">${r.m}</text>` + (r.mm ? `<text x="${cx.m + 14}" y="${y + 43}" font-size="10.5" class="m t3">${r.mm}</text>` : '') + tag(cx.m + cw.m - 12, y + 10, r.ms[0], r.ms[1], 'end');
+    });
+    ds.forEach(d => {
+      const y0 = ry(d.rows[0]), y1 = ry(d.rows[d.rows.length - 1]) + rh;
+      s += `<rect x="${cx.d}" y="${y0}" width="${cw.d}" height="${y1 - y0}" rx="10" class="${d.dash ? 'card-dash' : 'card'}"/>`;
+      const my = (y0 + y1) / 2;
+      s += d.dash ? `<rect x="${cx.d + 12}" y="${my - 18}" width="36" height="36" rx="6" class="soft"/>${icon.hub(cx.d + 22, my - 8, 't3')}` : tile('hub', cx.d + 12, my - 18, 36);
+      s += `<text x="${cx.d + 58}" y="${my - 2}" font-size="13" font-weight="500">${d.n}</text><text x="${cx.d + 58}" y="${my + 15}" font-size="10.5" class="m t3">${d.meta}</text>`;
+    });
+    // legend
+    const lg = [['edge', 'Copied'], ['edge-live', 'Live, read when asked'], ['run', 'Copying now'], ['fail', 'Last copy failed'], ['edge-pend', 'Nothing flows yet']];
+    let lx = 40;
+    lg.forEach(([c, t]) => {
+      if (c === 'run') s += `<path d="M${lx} 474h34" class="edge-band"/><path d="M${lx} 474h34" class="edge-run"/>`;
+      else if (c === 'fail') s += `<path d="M${lx} 474h34" fill="none" stroke="var(--fail)" stroke-width="2.5" stroke-linecap="round"/>`;
+      else s += `<path d="M${lx} 474h34" class="${c}"/>`;
+      s += `<text x="${lx + 42}" y="478" font-size="11" class="t3">${t}</text>`;
+      lx += 42 + t.length * 6.2 + 26;
+    });
+    // strip
+    s += `<rect x="40" y="494" width="900" height="78" rx="9" class="strip"/>
+      <g transform="translate(56,509)" fill="none" stroke="var(--hub)" stroke-width="1.6" stroke-linecap="round"><path d="M14 4a7 7 0 0 0-11 3M2 12a7 7 0 0 0 11-3"/><path d="M14 1v3.5h-3.5M2 15v-3.5h3.5"/></g>
+      <text x="84" y="520" font-size="13" font-weight="600">Jira</text>
+      <text x="84" y="552" font-size="12" class="t2">It is being copied now. Its data goes to Service. The last copy started 14 December 2026 06:02.</text>`;
+    s += btn(600, 504, 96, 'Open source', false) + btn(704, 504, 106, 'Open mapping', false) + btn(818, 504, 110, 'Open last copy', false);
+    document.getElementById('scr-map').innerHTML = `<svg class="ui" viewBox="0 0 ${W} ${H}" role="img" aria-label="The front page map, How your data flows: four sources, their mappings and three dataspaces, with Jira copying now and its strip open.">${s}</svg>`;
+  })();
+
+  /* ---------- use case pages ---------- */
+  const UC = {
+    support: {
+      title: 'Customer support and service',
+      status: ['Tested end to end with test APIs', 'ok'],
+      h1: 'Ask about customers, issues and email together.',
+      lede: 'Your customer records live in one system, issues in another, and the conversation in a shared inbox. Graphverse reads all three, links each issue and each email to its customer, and answers the questions that need all of them.',
+      map: {
+        systems: [
+          { name: 'CRM or customer API', meta: 'Salesforce, HubSpot or own', kind: 'api', area: 'Customers', hi: true },
+          { name: 'Jira or Zendesk', meta: 'Issues and requests', kind: 'svc', area: 'Service', hi: true },
+          { name: 'Support inbox', meta: 'Gmail', kind: 'svc', area: 'Service', hi: true },
+          { name: 'Invoices', meta: 'Stripe, Xero', kind: 'api', area: 'Finance' }
+        ], areas: ['Customers', 'Service', 'Finance'], hubLabel: 'Your customers', hubSub: 'linked to issues and mail'
+      },
+      questions: [
+        ['Which customers have an open issue and emailed us since 9 November?', ['Customers', 'Jira', 'Inbox']],
+        ['Which accounts opened more than three issues this month, and who is their contact?', ['Customers', 'Jira']],
+        ['Which emails from this customer are about an issue that is still open?', ['Inbox', 'Jira']],
+        ['Which customers with an unpaid invoice have an open complaint?', ['Customers', 'Jira', 'Invoices']]
+      ],
+      how: [
+        ['Linked when copied', 'An issue that names a customer is linked to that customer&rsquo;s record as it is copied, by a linking rule drafted with the mappings and approved like them. Queries follow that link, so nobody has to know which text in which system means the same customer.'],
+        ['Kept current on a schedule', 'Each source is copied again on a schedule. A closed issue or a new email shows up in the next answer without anyone re-importing anything.'],
+        ['Permissions per dataspace', 'Customer records go to the Customers dataspace, issues and mail to Service. Each has its own read permissions.']
+      ],
+      days: true
+    },
+    hr: {
+      title: 'HR and workforce',
+      status: ['Workday connector tested against a test API', 'ok'],
+      h1: 'Link your people data to the work.',
+      lede: 'The HR system knows who works where, but not what they work on or which accounts they still hold. Graphverse copies HR records into a restricted People area and links them to the rest of the company.',
+      map: {
+        systems: [
+          { name: 'Workday', meta: 'Ready-made connector', kind: 'svc', area: 'People', hi: true },
+          { name: 'BambooHR', meta: 'Drafted from its API', kind: 'api', area: 'People' },
+          { name: 'Okta or Entra ID', meta: 'Accounts and groups', kind: 'api', area: 'IT', hi: true },
+          { name: 'Jira and GitHub', meta: 'Issues and repositories', kind: 'svc', area: 'Work' }
+        ], areas: ['People', 'IT', 'Work'], hubLabel: 'Who works on what', hubSub: 'People stays restricted'
+      },
+      questions: [
+        ['Which people who left last month still have active accounts?', ['Workday', 'Okta']],
+        ['Which open issues are assigned to someone who has left?', ['Workday', 'Jira']],
+        ['How many people does each manager have, by country?', ['Workday']],
+        ['Who joined Engineering this quarter and is in no team on GitHub yet?', ['Workday', 'GitHub']]
+      ],
+      how: [
+        ['Drafted from a sentence', 'Say what you want from the HR system in plain words, for example each worker with their manager and department. The mapping is drafted from that and from the system&rsquo;s own description, then tried out before it is approved.'],
+        ['A restricted area', 'HR records go to the People area, and only the people you choose can read it.'],
+        ['One record per worker', 'Each worker becomes one record that links to their manager, their accounts and their work, and back to the HR system&rsquo;s own entry for them.']
+      ]
+    },
+    manufacturing: {
+      title: 'Manufacturing and product data',
+      status: ['Available for pilot', 'plain'],
+      h1: 'Connect product records across engineering, purchasing and production.',
+      lede: 'Product data is spread over the ERP, engineering exports, supplier spreadsheets and work orders. Each holds part of it, under its own codes. Graphverse maps each into the ontology of its dataspace, keeps it current, and shows which system every fact came from.',
+      map: {
+        systems: [
+          { name: 'ERP database', meta: 'Database · read live', kind: 'db', area: 'Operations', live: true, hi: true },
+          { name: 'Engineering changes', meta: 'File · XML export', kind: 'file', area: 'Operations', hi: true },
+          { name: 'Supplier price lists', meta: 'File · CSV', kind: 'file', area: 'Suppliers' },
+          { name: 'Supplier invoices', meta: 'API', kind: 'api', area: 'Finance' },
+          { name: 'Maintenance work orders', meta: 'Database · copied', kind: 'db', area: 'Operations' }
+        ], areas: ['Operations', 'Suppliers', 'Finance'], hubLabel: 'Your products', hubSub: 'each fact with its source'
+      },
+      questions: [
+        ['Which open orders include a part with an engineering change still pending?', ['ERP', 'Engineering changes']],
+        ['Which supplier invoices don&rsquo;t match what was delivered?', ['Invoices', 'ERP']],
+        ['Which machines are due for maintenance and have open work orders?', ['Work orders', 'ERP']],
+        ['Which products use a component whose supplier price changed this quarter?', ['ERP', 'Price lists']]
+      ],
+      how: [
+        ['The ERP is only read', 'Graphverse reads the ERP database with a read-only role, live when someone asks or copied on a schedule. It never writes back.'],
+        ['New exports replace old ones', 'Engineering and supplier exports are mapped once. Replace the file with the next export and the data is updated to match, including rows that are gone from it.'],
+        ['Differences between systems show', 'When two systems describe the same part, each keeps its own record and the two are linked. A difference between them shows, with the system each value came from.']
+      ]
+    },
+    'public-sector': {
+      title: 'Public sector and registers',
+      status: ['Available for pilot', 'plain'],
+      h1: 'Link registers by the codes they share.',
+      lede: 'Public bodies hold the same companies, places and people in different registers, each kept by its own rules. Graphverse links them by the official codes they share, reads sensitive registers where they are, and shows which register every answer came from.',
+      map: {
+        systems: [
+          { name: 'Company register', meta: 'API · company numbers', kind: 'api', area: 'Registers', hi: true },
+          { name: 'Permit cases', meta: 'Database · read live', kind: 'db', area: 'Cases', live: true, hi: true },
+          { name: 'Land register', meta: 'File · per municipality', kind: 'file', area: 'Registers' },
+          { name: 'Grants', meta: 'File · CSV', kind: 'file', area: 'Finance' }
+        ], areas: ['Registers', 'Cases', 'Finance'], hubLabel: 'Linked by official codes', hubSub: 'each register keeps its rules'
+      },
+      questions: [
+        ['Which permit holders are dissolved or in liquidation?', ['Permits', 'Company register']],
+        ['Which grants went to companies that share a registered address?', ['Grants', 'Company register']],
+        ['Which parcels changed owner this year where a planning case is open?', ['Land register', 'Permits']]
+      ],
+      how: [
+        ['Linked by the codes you already use', 'Records that state the same official code, such as a company number, are linked by it. Records can also be matched to Wikidata by the codes they carry, such as municipality, region or country codes. Where a code or a name matches more than one record, a person decides.'],
+        ['Sensitive registers are read in place', 'A register that may not be copied is read where it is when someone asks, and it is not copied into Graphverse.'],
+        ['Standards other tools read', 'Everything is kept in W3C standards, under names on your own domain.']
+      ]
+    }
+  };
+
+  /* worked examples per industry: made-up data, industry terms, no query language */
+  const QX = {
+    support: [
+      { q: 'Which customers have an open issue and emailed us since 9 November?', reads: ['Customers', 'Jira', 'Support inbox'],
+        steps: ['Finds the issues still open in Jira, and the customer each one names.', 'Follows that link to the customer&rsquo;s record, and from there to the customer&rsquo;s contacts.', 'Looks in the support inbox for mail from those contacts since 9 November.', 'Keeps the customers that have both.'],
+        say: 'Two customers have an open issue and emailed since 9 November.',
+        cols: ['Customer', 'Open issue', 'Last email'], rows: [['Acme A/S', 'SUP-9 Login fails after SSO change', '12 Nov'], ['Nordlys ApS', 'SUP-14 Export times out', '18 Nov']],
+        note: 'Pressing a name opens the customer, with the issue and the email thread beside it.' },
+      { q: 'Which accounts opened more than three issues this month, and who is their contact?', reads: ['Customers', 'Jira'],
+        steps: ['Counts the issues each customer opened since 1 December.', 'Keeps the customers with more than three.', 'Adds the main contact from each customer&rsquo;s record.'],
+        say: 'Two accounts opened more than three issues this month.',
+        cols: ['Customer', 'Issues', 'Contact'], rows: [['Initech Ltd', '5', 'Ruth Moss'], ['Acme A/S', '4', 'Per Holm']],
+        note: 'Each count opens the issues behind it.' },
+      { q: 'Which customers emailed us this week but have no open issue?', reads: ['Support inbox', 'Customers', 'Jira'],
+        steps: ['Finds this week&rsquo;s mail, and the customer each sender is a contact of.', 'Checks each of those customers for open issues in Jira.', 'Keeps the customers with none.'],
+        say: 'Two customers wrote this week and have no open issue.',
+        cols: ['Customer', 'Emails', 'Last email'], rows: [['Fjordline AB', '3', '8 Dec'], ['Halvorsen AS', '1', '7 Dec']],
+        note: 'Mail that may need an issue opened. Pressing a name shows the thread.' },
+      { q: 'Which customers with an overdue invoice have an open complaint?', reads: ['Invoices', 'Customers', 'Jira'],
+        steps: ['Finds invoices past their due date in the invoicing system.', 'Links each to its customer by customer number.', 'Keeps the customers with an open issue of the type Complaint.'],
+        say: 'One customer has both.',
+        cols: ['Customer', 'Overdue', 'Complaint'], rows: [['Nordlys ApS', '2 invoices, DKK 18,400', 'SUP-17']],
+        note: 'Someone may want to call before the next reminder goes out.' }
+    ],
+    hr: [
+      { q: 'Which people who left last month still have active accounts?', reads: ['Workday', 'Okta'],
+        steps: ['Finds the people in Workday whose employment ended in November.', 'Links each to their Okta account by work email.', 'Keeps the accounts that are still active.'],
+        say: 'Two people who left in November still have active accounts.',
+        cols: ['Person', 'Left on', 'Last sign-in'], rows: [['Jonas Berg', '15 Nov', '2 Dec'], ['Sara Lind', '30 Nov', '30 Nov']],
+        note: 'IT closes the accounts in Okta. Graphverse reads Okta and changes nothing in it.' },
+      { q: 'Which open issues are assigned to someone who has left?', reads: ['Jira', 'Workday'],
+        steps: ['Finds the open issues in Jira and who each is assigned to.', 'Matches each assignee to their Workday record by work email.', 'Keeps the issues whose assignee&rsquo;s employment has ended.'],
+        say: 'Three open issues are assigned to people who have left.',
+        cols: ['Issue', 'Assigned to', 'Left on'], rows: [['OPS-211', 'Jonas Berg', '15 Nov'], ['OPS-219', 'Jonas Berg', '15 Nov'], ['WEB-88', 'Sara Lind', '30 Nov']],
+        note: 'Each team lead can reassign their own.' },
+      { q: 'Which issues due this week are assigned to someone on leave?', reads: ['Workday', 'Jira'],
+        steps: ['Reads this week&rsquo;s approved leave from Workday.', 'Matches each person on leave to their Jira account by work email.', 'Keeps the open issues assigned to them that are due before they are back.'],
+        say: 'Two issues are due while the person assigned is on leave.',
+        cols: ['Issue', 'Assigned to', 'Back on'], rows: [['OPS-230', 'Maria Holm', '6 Jan'], ['WEB-91', 'Erik Dahl', '2 Jan']],
+        note: 'Leave records come from the People dataspace, read with the asker&rsquo;s own permissions.' },
+      { q: 'Who joined Engineering this quarter and is in no team on GitHub yet?', reads: ['Workday', 'GitHub'],
+        steps: ['Finds the people who joined Engineering since 1 October.', 'Looks up each one&rsquo;s GitHub account by work email.', 'Keeps those who belong to no team.'],
+        say: 'Two new engineers are in no team yet.',
+        cols: ['Person', 'Joined', 'GitHub'], rows: [['Ana Petrauskaitė', '4 Nov', 'ana-petra, no team'], ['Mikkel Ravn', '18 Nov', 'mravn, no team']],
+        note: 'People with no GitHub account under their work email are a separate question, and are not in this list.' }
+    ],
+    manufacturing: [
+      { q: 'Which open orders include a part with an engineering change still pending?', reads: ['ERP', 'Engineering changes'],
+        steps: ['Reads the open sales orders and their lines from the ERP, live.', 'Finds each line&rsquo;s part number in the engineering change export.', 'Keeps the parts whose change is not yet released.'],
+        say: 'Three order lines include a part with a pending change.',
+        cols: ['Order', 'Part', 'Change'], rows: [['SO-48213', '7710-04 Bracket', 'ECN-332, in review'], ['SO-48230', '7710-04 Bracket', 'ECN-332, in review'], ['SO-48251', '2290-11 Housing', 'ECN-341, in review']],
+        note: 'The ERP was read when the question was asked, so the orders are as of that moment.' },
+      { q: 'Which supplier invoices don&rsquo;t match what was delivered?', reads: ['Supplier invoices', 'ERP'],
+        steps: ['Reads the supplier invoices for November.', 'Matches each invoice line to its goods receipt in the ERP, by purchase order and part.', 'Keeps the lines where the invoiced and received quantities differ.'],
+        say: 'Two invoice lines differ from what was received.',
+        cols: ['Supplier', 'Order', 'Invoiced', 'Received'], rows: [['Nordic Fasteners', 'PO-1182', '5,000', '4,600'], ['Baltic Castings', 'PO-1190', '120', '112']],
+        note: 'Every quantity in the answer was found in the query&rsquo;s result.' },
+      { q: 'Which machines are due for maintenance and have open work orders?', reads: ['Work orders', 'ERP'],
+        steps: ['Reads the maintenance plan for each machine.', 'Keeps the machines due within the next 14 days.', 'Adds the work orders still open on each.'],
+        say: 'Two machines are due soon and have work still open.',
+        cols: ['Machine', 'Due', 'Open work orders'], rows: [['CNC-04', '18 Dec', '2'], ['Press 2', '21 Dec', '1']],
+        note: 'A planner can bring the open work into the same stop.' },
+      { q: 'Which products use a component whose supplier price changed this quarter?', reads: ['Supplier price lists', 'ERP'],
+        steps: ['Compares this quarter&rsquo;s supplier price lists with last quarter&rsquo;s.', 'Finds the components whose price changed.', 'Follows each component into the bills of materials in the ERP.'],
+        say: 'Two products use a component whose price changed. Both prices went up.',
+        cols: ['Product', 'Component', 'Price change'], rows: [['Bracket kit A', '7710-04 Bracket', '+6.5 %'], ['Enclosure H2', '2290-11 Housing', '+3.1 %']],
+        note: 'Each price change was found in the query&rsquo;s result.' }
+    ],
+    'public-sector': [
+      { q: 'Which permit holders are dissolved or in liquidation?', reads: ['Permit cases', 'Company register'],
+        steps: ['Reads the active permits and the company number on each, live from the case system.', 'Looks up each company number in the company register.', 'Keeps the companies the register lists as dissolved or in liquidation.'],
+        say: 'One permit holder is dissolved and one is in liquidation.',
+        cols: ['Permit', 'Company', 'Register status'], rows: [['P-2024-0117', 'Nordvik Byg ApS', 'Dissolved 3 Sep 2026'], ['P-2025-0402', 'Halden Transport A/S', 'In liquidation']],
+        note: 'Matched on company number, so a company with a similar name is not mistaken for this one.' },
+      { q: 'Which grants went to companies that share a registered address?', reads: ['Grants', 'Company register'],
+        steps: ['Reads this year&rsquo;s grants and the company number of each recipient.', 'Looks up each recipient&rsquo;s registered address.', 'Groups the recipients by address and keeps addresses with more than one.'],
+        say: 'Two addresses have more than one grant recipient.',
+        cols: ['Address', 'Companies', 'Grants'], rows: [['Havnegade 12', '3', '3'], ['Industrivej 4', '2', '2']],
+        note: 'A shared address can be ordinary. The answer shows where to look, and each company record opens from it.' },
+      { q: 'Which parcels changed owner this year where a planning case is open?', reads: ['Land register', 'Permit cases'],
+        steps: ['Reads this year&rsquo;s ownership changes from the land register files.', 'Matches each parcel to planning cases by municipality and parcel number.', 'Keeps the parcels with a case that was already open on the date of the change.'],
+        say: 'Two parcels changed owner during an open planning case.',
+        cols: ['Parcel', 'New owner since', 'Case'], rows: [['12a Vester Mark', '2 Jun', 'PL-2026-044'], ['7b Østerby', '14 Sep', 'PL-2026-090']],
+        note: 'The case officer may want to tell the new owner.' }
+    ]
+  };
+  const tick = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const worked = x => `<li class="qx">
+      <div class="qx-q"><span class="qq">${x.q}</span><span class="reads">Reads ${x.reads.map(a => `<span class="src">${a}</span>`).join('')}</span></div>
+      <div class="qx-body">
+        <ol class="qx-steps"><li class="head"><span class="lbl">How it is answered</span></li>${x.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>
+        <div class="qx-ans">
+          <div class="top"><span>The answer</span><span class="chip ok">${tick}Numbers and dates found in the result</span></div>
+          <p class="say">${x.say}</p>
+          <div class="tbl"><table><thead><tr>${x.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${x.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+          <div class="foot"><span>${x.note}</span></div>
+        </div>
+      </div>
+    </li>`;
+  const chips = arr => arr.map(a => `<span class="src">${a}</span>`).join('');
+  function nextDay() { return `
+      <section class="rule-top"><div class="wrap qwrap">
+        <div class="eyebrow" style="padding-top:8px">The next day</div>
+        <div>
+          <h2 style="font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.12;max-width:24ch;margin-bottom:10px">The answers stay current.</h2>
+          <p class="dayq">The question: &ldquo;Which customers have an open issue and emailed us since 9 November?&rdquo;</p>
+          <div class="days">
+            <div class="day"><div class="eyebrow"><span>Day one</span><span>3 sources read</span></div>
+              <table><thead><tr><th>Customer</th><th>Open issue</th><th>Last email</th></tr></thead>
+              <tbody><tr><td>Acme A/S</td><td class="mono">SUP-9</td><td>12 Nov</td></tr><tr><td>Nordlys ApS</td><td class="mono">SUP-14</td><td>18 Nov</td></tr></tbody></table></div>
+            <div class="day"><div class="eyebrow"><span>Day two</span><span>copied again</span></div>
+              <table><thead><tr><th>Customer</th><th>Open issue</th><th>Last email</th></tr></thead>
+              <tbody><tr><td class="gone">Acme A/S</td><td class="mono gone">SUP-9 closed</td><td class="gone">12 Nov</td></tr><tr><td>Nordlys ApS</td><td class="mono">SUP-14</td><td>18 Nov</td></tr><tr><td class="new">Initech Ltd</td><td class="mono new">SUP-21</td><td class="new">9 Dec</td></tr></tbody></table></div>
+          </div>
+          <p class="daynote">Overnight, one issue was closed, another was opened and a new email arrived. The next scheduled synchronisation picked up the changes, and the same query gave the new answer. A copied source is as current as its last synchronisation; a live source is read when asked. <span class="chip ok">Synchronisation tested end to end</span> <span class="example-tag">Made-up data</span></p>
+        </div>
+      </div></section>`; }
+  document.getElementById('home-days').innerHTML = nextDay();
+
+  function renderUC(id) {
+    const u = UC[id];
+    const others = Object.keys(UC).filter(k => k !== id).map(k => `<a href="#${k}">${UC[k].title}</a>`).join('');
+    const days = u.days ? nextDay() : '';
+    document.getElementById('uc-root').innerHTML = `
+      <div class="ind-hero"><div class="wrap">
+        <div class="crumb"><a href="#use-cases">Use cases</a><span>/</span><span>${u.title}</span></div>
+        <h1>${u.h1}</h1>
+        <p class="lede">${u.lede}</p>
+        <div class="meta"><span class="chip ${u.status[1]}">${u.status[0]}</span>${u.status[1] === 'plain' ? '<span style="font-size:14px;color:var(--ink-3)">We build this with you in a pilot, on your own systems.</span>' : ''}</div>
+        <div class="ind-map" id="uc-map"></div>
+      </div></div>
+
+      <section class="rule-top" style="padding-top:72px"><div class="wrap qwrap">
+        <div class="eyebrow" style="padding-top:8px">Questions you could ask</div>
+        <div>
+          <h2 style="font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.12;max-width:26ch">Questions people ask here, and how each one is answered.</h2>
+          <p style="color:var(--ink-2);max-width:var(--measure);margin:14px 0 10px">Each answer names the systems it read and follows the links between their records. It comes back with its query, a table that is the query&rsquo;s result, and the check of its numbers and dates.</p>
+          <p style="margin-bottom:28px"><span class="example-tag">Examples with made-up data</span> <span style="font-size:14px;color:var(--ink-3)">In a pilot, the questions and the data are yours.</span></p>
+          <ol class="qx-list">${QX[id].map(worked).join('')}</ol>
+        </div>
+      </div></section>
+
+      ${days}
+
+      <section class="rule-top"><div class="wrap how3">
+        <div class="eyebrow" style="padding-top:4px">How it works here</div>
+        ${u.how.map(h => `<article><h3>${h[0]}</h3><p>${h[1]}</p></article>`).join('')}
+      </div></section>
+
+      <section class="pilot"><div class="wrap pilot-grid">
+        <div class="eyebrow" style="padding-top:12px">Start here</div>
+        <div>
+          <h2>Pick one question. We&rsquo;ll connect what it needs.</h2>
+          <p class="lead">A fixed-price pilot on your own data: your twenty questions, and a report of which answers were right and which data gaps to close for the rest.</p>
+        </div>
+        <div><div class="eyebrow" style="margin-bottom:14px">Other use cases</div><div class="next-uc">${others}</div></div>
+      </div>
+      <div class="wrap start-tiles">
+      <a class="stile stile-pilot" href="#contact/pilot/${id}"><span class="stile-t">Book a pilot</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="stile-s">We set it up with you on your data, at a fixed price.</span></a>
+      <a class="stile stile-self" href="#get-started"><span class="stile-t">Run it yourself</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="stile-s">Evaluate it free for 30 days, with Docker on one machine.</span></a>
+    </div></section>`;
+    document.getElementById('uc-map').innerHTML = hubMap(Object.assign({ label: `${u.title}: the systems involved, the areas their data goes to, each with its own ontology.` }, u.map));
+    document.title = `${u.title} · Graphverse`;
+  }
+
+  /* ---------- how it works: crops of the screens for the browser tab ---------- */
+  (function () {
+    const put = (id, w, h, body, label) => { const el = document.getElementById(id); if (el) el.innerHTML = svg(w, h, body, label); };
+    // the card runs past the right and bottom edges, so it reads as part of a larger screen
+    const sheet = h => `<rect x="12" y="12" width="440" height="${h}" rx="12" class="card"/>`;
+
+    let a = sheet(170) + `<text x="32" y="42" font-size="15" font-weight="650" style="font-family:var(--f-display)">Where is your data?</text>`;
+    [['file', 'A file', 'orders.csv', true], ['api', 'An API', 'Described by OpenAPI', false]].forEach((c, i) => {
+      const x = 32 + i * 192, y = 56;
+      a += `<rect x="${x}" y="${y}" width="184" height="48" rx="9" class="${c[3] ? 'card-sel' : 'card'}"/>${tile(c[0], x + 10, y + 10, 28)}
+        <text x="${x + 46}" y="${y + 21}" font-size="12.5" font-weight="600">${c[1]}</text>
+        <text x="${x + 46}" y="${y + 36}" font-size="10.5" class="${c[3] ? 'm' : 't2'}">${c[2]}</text>`;
+    });
+    a += check(32, 120, true) + `<text x="54" y="131" font-size="11.5">Set it up for me:</text><text x="152" y="131" font-size="11.5" class="t2">draft it, try it out, copy it</text>`;
+    put('hw-shot-connect', 420, 150, a, 'The Connect data dialog with A file chosen, orders.csv, and Set it up for me ticked.');
+
+    let b = sheet(170) + tile('file', 28, 28, 26) + `<text x="64" y="40" font-size="14" font-weight="650" style="font-family:var(--f-display)">Orders</text><text x="64" y="55" font-size="10.5" class="m t3">File source</text>`;
+    b += `<text x="310" y="44" font-size="11" text-anchor="end" class="t3">Data goes to</text><rect x="318" y="29" width="90" height="22" rx="11" class="card"/><circle cx="331" cy="40" r="3.5" class="tile-hub-i"/><text x="341" y="44" font-size="11.5" font-weight="600">Operations</text>`;
+    b += `<rect x="28" y="70" width="420" height="74" rx="9" class="soft"/><text x="42" y="91" font-size="12.5" font-weight="600">Setting up</text>`;
+    let x = 42;
+    [['Drafting', 'ok'], ['Checking', 'ok'], ['Waiting for review', 'wait']].forEach((p, i, all) => {
+      b += tag(x, 101, p[0], p[1]);
+      x += Math.round(p[0].length * 6.3 + 16);
+      if (i < all.length - 1) { b += `<path d="M${x + 5} 111h12" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/><path d="M${x + 13} 108l4 3-4 3" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/>`; x += 22; }
+    });
+    b += `<text x="42" y="136" font-size="11" class="t2">Dry run passed. Nothing is copied until it is approved.</text>`;
+    put('hw-shot-setup', 420, 156, b, 'The Orders source setting itself up: drafted, checked, and waiting for review. Data goes to Operations.');
+
+    let c = sheet(200) + `<rect x="40" y="26" width="364" height="30" rx="12" class="bubble"/><text x="52" y="45" font-size="11.5">Which customers have an open order with an office chair?</text>`;
+    c += `<text x="32" y="80" font-size="11" class="t2">&#9656; read Orders</text><text x="404" y="80" font-size="11" text-anchor="end" style="fill:var(--hub)">Show the query</text>`;
+    c += `<text x="32" y="104" font-size="12.5">Two customers have an open order with an office chair.</text>`;
+    c += `<text x="32" y="128" font-size="12.5" font-weight="500" style="fill:var(--hub)">Acme A/S</text><text x="404" y="128" font-size="11.5" text-anchor="end" class="m t2">Open since 2 Dec</text>`;
+    c += `<line x1="32" y1="138" x2="404" y2="138" class="hair2"/>`;
+    c += `<text x="32" y="156" font-size="12.5" font-weight="500" style="fill:var(--hub)">Nordlys ApS</text><text x="404" y="156" font-size="11.5" text-anchor="end" class="m t2">Open since 9 Dec</text>`;
+    c += okMark(39, 176) + `<text x="54" y="180" font-size="11" class="t2">Every customer here was found in the query&#8217;s result.</text>`;
+    put('hw-shot-ask', 420, 192, c, 'The assistant answers: two customers have an open order with an office chair, with the query behind it.');
+  })();
+
+  /* ---------- how it works tabs ---------- */
+  const hwTabs = [...document.querySelectorAll('.hw-tab')];
+  const hwPick = t => hwTabs.forEach(x => {
+    const on = x === t;
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  });
+  hwTabs.forEach((t, i) => {
+    t.addEventListener('click', () => hwPick(t));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = hwTabs[(i + (e.key === 'ArrowRight' ? 1 : hwTabs.length - 1)) % hwTabs.length];
+      hwPick(n); n.focus();
+    });
+  });
+
+  /* ---------- routing ---------- */
+  const home = document.getElementById('page-home'), ucp = document.getElementById('page-uc'), gsp = document.getElementById('page-start'), ctp = document.getElementById('page-contact'), hwp = document.getElementById('page-how');
+  const pages = [home, ucp, gsp, ctp, hwp];
+  const show = p => pages.forEach(x => { x.hidden = x !== p; });
+  const form = document.getElementById('contact-form'), sent = document.getElementById('contact-sent');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    sent.hidden = false;
+  });
+  document.querySelectorAll('.term .cp').forEach(b => b.addEventListener('click', () => {
+    const text = b.previousElementSibling.textContent;
+    const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1400); };
+    try { navigator.clipboard.writeText(text).then(done, () => {}); } catch (e) {}
+  }));
+  function route() {
+    const h = (location.hash || '#home').slice(1);
+    if (h === 'how-it-works' || h === 'overview') {
+      show(hwp); document.title = 'How it works · Graphverse';
+      if (h === 'overview') requestAnimationFrame(() => document.getElementById('overview').scrollIntoView()); else window.scrollTo(0, 0);
+    } else if (h === 'faq') {
+      show(gsp); document.title = 'Get started · Graphverse';
+      requestAnimationFrame(() => document.getElementById('faq').scrollIntoView());
+    } else if (h === 'get-started') {
+      show(gsp); document.title = 'Get started · Graphverse'; window.scrollTo(0, 0);
+    } else if (h === 'contact' || h.startsWith('contact/')) {
+      const [, topic, industry] = h.split('/');
+      const t = form.querySelector(`input[name=topic][value="${topic}"]`);
+      if (t) t.checked = true;
+      if (industry && UC[industry]) form.elements.industry.value = industry;
+      sent.hidden = true;
+      show(ctp); document.title = 'Contact · Graphverse'; window.scrollTo(0, 0);
+    } else if (UC[h]) {
+      renderUC(h); show(ucp); window.scrollTo(0, 0);
+    } else {
+      const wasUC = home.hidden;
+      show(home); document.title = 'Graphverse';
+      if (h === 'home') { window.scrollTo(0, 0); return; }
+      const el = document.getElementById(h);
+      if (el && wasUC) requestAnimationFrame(() => el.scrollIntoView());
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

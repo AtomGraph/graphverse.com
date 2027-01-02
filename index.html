@@ -518,8 +518,9 @@ a.addr:hover { color: var(--hub); }
 .hw-code { margin: 0; background: #0f141c; border: 1px solid #1e2632; border-radius: 10px; padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; line-height: 1.7; color: #e6ebf3; overflow-x: auto; white-space: pre; }
 .hw-code .c { color: #6f7a8e; }
 .hw-code .p { color: #9db8ff; }
-.hw-shot { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.hw-shot { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
 .hw-shot svg { display: block; width: 100%; height: auto; }
+.hw-shot .ui .bg { fill: var(--surface); }
 .hw-step.hw-you { background: var(--hub-soft); border-bottom-color: color-mix(in srgb, var(--hub) 30%, var(--rule)); padding-inline: 16px; margin-inline: -16px; border-radius: 0; }
 .hw-you .hw-n { color: var(--hub); font-weight: 500; }
 .hw-you .hw-txt em { font-style: normal; font-weight: 600; color: var(--hub); }
@@ -1823,9 +1824,9 @@ with an office chair:
 
   /* ---------- how it works: crops of the screens for the browser tab ---------- */
   (function () {
-    const put = (id, w, h, body, label) => { const el = document.getElementById(id); if (el) el.innerHTML = svg(w, h, body, label); };
-    // the card runs past the right and bottom edges, so it reads as part of a larger screen
-    const sheet = h => `<rect x="12" y="12" width="440" height="${h}" rx="12" class="card"/>`;
+    const put = (id, [x, y, w, h], body, label) => { const el = document.getElementById(id); if (el) el.innerHTML = `<svg class="ui" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`; };
+    // the figure is the frame: one border, as the inbox card beside it
+    const sheet = () => "";
 
     let a = sheet(170) + `<text x="32" y="42" font-size="15" font-weight="650" style="font-family:var(--f-display)">Where is your data?</text>`;
     [['file', 'A file', 'orders.csv', true], ['api', 'An API', 'Described by OpenAPI', false]].forEach((c, i) => {
@@ -1835,11 +1836,11 @@ with an office chair:
         <text x="${x + 46}" y="${y + 36}" font-size="10.5" class="${c[3] ? 'm' : 't2'}">${c[2]}</text>`;
     });
     a += check(32, 120, true) + `<text x="54" y="131" font-size="11.5">Set it up for me:</text><text x="152" y="131" font-size="11.5" class="t2">draft it, try it out, copy it</text>`;
-    put('hw-shot-connect', 420, 150, a, 'The Connect data dialog with A file chosen, orders.csv, and Set it up for me ticked.');
+    put('hw-shot-connect', [16, 14, 408, 134], a, 'The Connect data dialog with A file chosen, orders.csv, and Set it up for me ticked.');
 
     let b = sheet(170) + tile('file', 28, 28, 26) + `<text x="64" y="40" font-size="14" font-weight="650" style="font-family:var(--f-display)">Orders</text><text x="64" y="55" font-size="10.5" class="m t3">File source</text>`;
     b += `<text x="310" y="44" font-size="11" text-anchor="end" class="t3">Data goes to</text><rect x="318" y="29" width="90" height="22" rx="11" class="card"/><circle cx="331" cy="40" r="3.5" class="tile-hub-i"/><text x="341" y="44" font-size="11.5" font-weight="600">Operations</text>`;
-    b += `<rect x="28" y="70" width="420" height="74" rx="9" class="soft"/><text x="42" y="91" font-size="12.5" font-weight="600">Setting up</text>`;
+    b += `<rect x="28" y="70" width="376" height="74" rx="9" class="soft"/><text x="42" y="91" font-size="12.5" font-weight="600">Setting up</text>`;
     let x = 42;
     [['Drafting', 'ok'], ['Checking', 'ok'], ['Waiting for review', 'wait']].forEach((p, i, all) => {
       b += tag(x, 101, p[0], p[1]);
@@ -1847,7 +1848,7 @@ with an office chair:
       if (i < all.length - 1) { b += `<path d="M${x + 5} 111h12" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/><path d="M${x + 13} 108l4 3-4 3" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/>`; x += 22; }
     });
     b += `<text x="42" y="136" font-size="11" class="t2">Dry run passed. Nothing is copied until it is approved.</text>`;
-    put('hw-shot-setup', 420, 156, b, 'The Orders source setting itself up: drafted, checked, and waiting for review. Data goes to Operations.');
+    put('hw-shot-setup', [12, 14, 408, 144], b, 'The Orders source setting itself up: drafted, checked, and waiting for review. Data goes to Operations.');
 
     let c = sheet(200) + `<rect x="40" y="26" width="364" height="30" rx="12" class="bubble"/><text x="52" y="45" font-size="11.5">Which customers have an open order with an office chair?</text>`;
     c += `<text x="32" y="80" font-size="11" class="t2">&#9656; read Orders</text><text x="404" y="80" font-size="11" text-anchor="end" style="fill:var(--hub)">Show the query</text>`;
@@ -1856,7 +1857,7 @@ with an office chair:
     c += `<line x1="32" y1="138" x2="404" y2="138" class="hair2"/>`;
     c += `<text x="32" y="156" font-size="12.5" font-weight="500" style="fill:var(--hub)">Nordlys ApS</text><text x="404" y="156" font-size="11.5" text-anchor="end" class="m t2">Open since 9 Dec</text>`;
     c += okMark(39, 176) + `<text x="54" y="180" font-size="11" class="t2">Every customer here was found in the query&#8217;s result.</text>`;
-    put('hw-shot-ask', 420, 192, c, 'The assistant answers: two customers have an open order with an office chair, with the query behind it.');
+    put('hw-shot-ask', [16, 12, 404, 186], c, 'The assistant answers: two customers have an open order with an office chair, with the query behind it.');
   })();
 
   /* ---------- how it works tabs ---------- */

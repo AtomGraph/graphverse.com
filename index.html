@@ -169,6 +169,7 @@ section { padding-block: 60px; scroll-margin-top: 64px; }
 .loop .back { display: block; color: var(--hub); font-size: 15.5px; font-weight: 600; }
 .once { margin-top: 64px; }
 .once h3 { margin-bottom: 10px; }
+.once p + p { margin-top: 12px; }
 @media (min-width: 900px) {
   .flow-wrap { display: grid; grid-template-columns: 218px repeat(10, minmax(0, 1fr)); column-gap: 0; margin-left: 0; }
   .flow { display: contents; }
@@ -646,10 +647,11 @@ GROUP BY ?customer ?issue</pre>
         <div class="eyebrow">Mapped once</div>
         <div>
           <h3>Each system is mapped once.</h3>
-          <p>An agent with a connector per system reads each system at question time, joins the results itself, and does that again for every question.</p>
+          <p>MCP gives an AI agent access to each system, but leaves open how their data fits together. An agent with a connector per system has to work that out at question time: whether a Jira reporter and a customer contact are the same person, which company they work for, and whether it has read every matching record. It may do this again for every question, with different results.</p>
         </div>
         <div>
-          <p>Graphverse maps each system once into a data model and links the records across systems. People, agents and models query the linked data, each within their own permissions, and a query that worked can be saved and run again.</p>
+          <p>Graphverse maps each system to a shared data model and links records across systems. Your team reviews and approves the mappings, or sets a rule that does. People and agents query the linked data within their own permissions, and a query that worked can be saved and run again.</p>
+          <p>The work of integrating your data is done once, kept current as your systems change, and reused by every application, agent and AI model.</p>
         </div>
       </div>
     </div>

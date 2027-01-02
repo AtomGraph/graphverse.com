@@ -131,6 +131,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .answer td { padding: 9px 8px; border-bottom: 1px solid var(--rule-2); }
 .answer td a { text-decoration: none; }
 .answer .foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+.answer .query { margin-top: 12px; font-size: 13px; }
+.answer .query summary { cursor: pointer; color: var(--hub); font-weight: 500; width: max-content; }
+.answer .query pre { margin: 8px 0 0; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--rule-2); border-radius: 8px; font-family: var(--f-mono); font-size: 11.5px; line-height: 1.5; color: var(--ink-2); overflow-x: auto; white-space: pre; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--f-body); white-space: nowrap; }
 .chip.ok { background: var(--check-soft); color: var(--check); }
 .chip.wait { background: var(--wait-soft); color: var(--wait); }
@@ -576,13 +579,32 @@ a.addr:hover { color: var(--hub); }
           <table>
             <thead><tr><th>Customer</th><th>Open issue</th><th>Last email</th></tr></thead>
             <tbody>
-              <tr><td><a href="#support">Acme A/S</a></td><td class="mono">SUP-9</td><td>12 Nov 2026</td></tr>
-              <tr><td><a href="#support">Nordlys ApS</a></td><td class="mono">SUP-14</td><td>18 Nov 2026</td></tr>
+              <tr><td>Acme A/S</td><td class="mono">SUP-9</td><td>12 Nov 2026</td></tr>
+              <tr><td>Nordlys ApS</td><td class="mono">SUP-14</td><td>18 Nov 2026</td></tr>
             </tbody>
           </table>
+          <details class="query">
+            <summary>Show the query</summary>
+<pre>SELECT ?customer ?issue (MAX(?sent) AS ?lastEmail)
+WHERE {
+  SERVICE &lt;https://customers.example.com/sparql&gt; {
+    ?c schema:name ?customer ;
+       schema:contactPoint/schema:email ?email .
+  }
+  SERVICE &lt;https://service.example.com/sparql&gt; {
+    ?i schema:about ?c ;
+       schema:identifier ?issue ;
+       schema:status "Open" .
+    ?m schema:sender/schema:email ?email ;
+       schema:dateSent ?sent .
+    FILTER (?sent &gt;= "2026-11-09"^^xsd:date)
+  }
+}
+GROUP BY ?customer ?issue</pre>
+          </details>
           <div class="foot">
             <span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Every date found in the result</span>
-            <span>Each name links to its record. <a href="#principles">Show the query</a></span>
+            <span>Each part runs where that data is kept.</span>
             <span class="example-tag">Made-up example</span>
           </div>
         </div>
@@ -602,7 +624,7 @@ a.addr:hover { color: var(--hub); }
   <section id="approach" class="rule-top">
     <div class="wrap">
       <div class="sec-head">
-        <div class="eyebrow">The approach</div>
+        <div class="eyebrow">What Graphverse does</div>
         <div>
           <h2>AI drafts the integration. The approved mappings run it.</h2>
           <p>Until now, developers or consultants designed the data models, wrote the mappings by hand and fixed the pipelines when a source changed. Graphverse puts integration within reach of a company with no data engineering team.</p>
@@ -636,9 +658,9 @@ a.addr:hover { color: var(--hub); }
   <section id="how" class="rule-top">
     <div class="wrap">
       <div class="sec-head">
-        <div class="eyebrow">How it works</div>
+        <div class="eyebrow">What you do</div>
         <div>
-          <h2>Each system is connected in four steps.</h2>
+          <h2>You connect a system in four steps.</h2>
         </div>
       </div>
       <div class="hw">
